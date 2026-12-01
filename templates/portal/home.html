@@ -322,6 +322,30 @@
                         </div>
 
                     </div>
+
+                    <!-- Target Reach by 2029 Progress Bar -->
+                    <div class="mt-4 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1 max-w-xl">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-upgreen border border-emerald-200/60">
+                                    <i class="fa-solid fa-bullseye"></i> Target Reach by Feb 2029
+                                </span>
+                                <span class="text-xs font-bold text-slate-800">20% of 14,500+ UP Employees</span>
+                            </div>
+                            <p class="text-xs text-slate-500">
+                                Aligned with the term of UP President Angelo A. Jimenez—aiming to train at least 2,900 UP personnel system-wide.
+                            </p>
+                        </div>
+                        <div class="w-full sm:w-64 space-y-1.5 shrink-0">
+                            <div class="flex justify-between text-[11px] font-bold">
+                                <span class="text-upgreen">{{ stats.total_trained|default:"1,489" }} Trained</span>
+                                <span class="text-slate-400">Goal: 2,900 (20%)</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+                                <div class="h-full bg-gradient-to-r from-upgreen to-emerald-500 rounded-full" style="width: 51%;"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
             </div>
@@ -1019,6 +1043,71 @@
                         Resource files and templates can be published via the Superuser CMS.
                     </div>
                     {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- THE LINANG TEAM DIRECTORY                                    -->
+        <!-- ============================================================ -->
+        <section id="team" class="bg-slate-50/70 border-t border-slate-200 py-16 px-4 sm:px-8">
+            <div class="max-w-7xl mx-auto space-y-10">
+                <div class="text-center space-y-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-upgreen">Program Leadership & Secretariat</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">The LINANG Team</h2>
+                    <div class="w-20 h-1 bg-upgreen mx-auto rounded-full"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+                    <!-- Member 1 -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs text-center space-y-2.5 hover:shadow-md transition">
+                        <div class="w-14 h-14 rounded-full bg-emerald-50 text-upgreen font-bold text-lg flex items-center justify-center mx-auto border border-emerald-200/70">TT</div>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Tiffany Adelaine G. Tan</h4>
+                            <a href="mailto:tgtan@up.edu.ph" class="text-[11px] text-upmaroon hover:underline font-medium">tgtan@up.edu.ph</a>
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-snug">Vice President for Administration</p>
+                    </div>
+
+                    <!-- Member 2 -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs text-center space-y-2.5 hover:shadow-md transition">
+                        <div class="w-14 h-14 rounded-full bg-emerald-50 text-upgreen font-bold text-lg flex items-center justify-center mx-auto border border-emerald-200/70">AR</div>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Augustus C. Resurreccion</h4>
+                            <a href="mailto:acresurreccion@up.edu.ph" class="text-[11px] text-upmaroon hover:underline font-medium">acresurreccion@up.edu.ph</a>
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-snug">Assistant Vice President for Administration &amp; System HRDO Director</p>
+                    </div>
+
+                    <!-- Member 3 -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs text-center space-y-2.5 hover:shadow-md transition">
+                        <div class="w-14 h-14 rounded-full bg-emerald-50 text-upgreen font-bold text-lg flex items-center justify-center mx-auto border border-emerald-200/70">RJ</div>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Richard S. Javier</h4>
+                            <a href="mailto:rsjavier@up.edu.ph" class="text-[11px] text-upmaroon hover:underline font-medium">rsjavier@up.edu.ph</a>
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-snug">Assistant Vice President for Administration</p>
+                    </div>
+
+                    <!-- Member 4 -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs text-center space-y-2.5 hover:shadow-md transition">
+                        <div class="w-14 h-14 rounded-full bg-amber-50 text-amber-800 font-bold text-lg flex items-center justify-center mx-auto border border-amber-200/70">PD</div>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Pepito T. Dizon</h4>
+                            <a href="mailto:ptdizon@up.edu.ph" class="text-[11px] text-upmaroon hover:underline font-medium">ptdizon@up.edu.ph</a>
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-snug">University Extension Specialist III &amp; Project Development Associate</p>
+                    </div>
+
+                    <!-- Member 5 -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs text-center space-y-2.5 hover:shadow-md transition">
+                        <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-700 font-bold text-lg flex items-center justify-center mx-auto border border-slate-200">ME</div>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Maeven M. Enciso</h4>
+                            <a href="mailto:mmenciso@up.edu.ph" class="text-[11px] text-upmaroon hover:underline font-medium">mmenciso@up.edu.ph</a>
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-snug">Senior Project Associate, LINANG Secretariat</p>
+                    </div>
                 </div>
             </div>
         </section>
