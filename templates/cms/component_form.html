@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if comp %}Edit Component{% else %}New Component{% endif %} - UP LINANG CMS{% endblock %}
+
+{% block content %}
+<div class="bg-slate-100/60 min-h-screen py-8">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+        <div class="mb-6">
+            <a href="{% url 'cms_components_list' %}" class="text-xs font-bold text-upmaroon hover:underline flex items-center mb-1">
+                <i class="fa-solid fa-arrow-left mr-1.5"></i> Back to Components
+            </a>
+            <h1 class="text-2xl font-bold font-serif-up text-slate-900">
+                {% if comp %}Edit Component: {{ comp.title }}{% else %}Add New Page Component{% endif %}
+            </h1>
+        </div>
+
+        <form method="post" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Component Label / Title</label>
+                    <input type="text" name="title" value="{{ comp.title|default:'' }}" required placeholder="e.g. Presidential Notice or Pull Quote"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-upmaroon outline-none font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Display Order</label>
+                    <input type="number" name="order" value="{{ comp.order|default:1 }}" required
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-upmaroon outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Component Type</label>
+                <select name="component_type" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-upmaroon outline-none">
+                    <option value="ANNOUNCEMENT_STRIP" {% if comp.component_type == 'ANNOUNCEMENT_STRIP' %}selected{% endif %}>Announcement / Alert Ticker Strip</option>
+                    <option value="QUOTE_CALLOUT" {% if comp.component_type == 'QUOTE_CALLOUT' %}selected{% endif %}>Pull Quote / Voice of the Civil Service</option>
+                    <option value="METRIC_STRIP" {% if comp.component_type == 'METRIC_STRIP' %}selected{% endif %}>By-The-Numbers Impact Strip</option>
+                    <option value="DOWNLOAD_BLOCK" {% if comp.component_type == 'DOWNLOAD_BLOCK' %}selected{% endif %}>PDF / Syllabus Download Section</option>
+                    <option value="HTML_BLOCK" {% if comp.component_type == 'HTML_BLOCK' %}selected{% endif %}>Custom HTML Component</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Subtitle / Headline Text</label>
+                <input type="text" name="subtitle" value="{{ comp.subtitle|default:'' }}" placeholder="Short alert or subtitle..."
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-upmaroon outline-none">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Quote / Content Text</label>
+                <textarea name="content" rows="4" placeholder="Quote wording or custom text body..."
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-upmaroon outline-none">{{ comp.content|default:'' }}</textarea>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Attribution / Source (Meta info)</label>
+                <input type="text" name="meta_info" value="{{ comp.meta_info|default:'' }}" placeholder="e.g. Dr. Tiffany Adelaine G. Tan, Assistant Vice President"
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-upmaroon outline-none">
+            </div>
+
+            <div class="pt-2 text-xs">
+                <label class="flex items-center">
+                    <input type="checkbox" name="is_active" {% if comp.is_active or not comp %}checked{% endif %} class="rounded border-slate-300 text-upmaroon focus:ring-upmaroon">
+                    <span class="ml-2 font-bold text-slate-800">Activate component on live site</span>
+                </label>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex justify-end space-x-3">
+                <a href="{% url 'cms_components_list' %}" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">Cancel</a>
+                <button type="submit" class="bg-upmaroon hover:bg-upmaroon-dark text-white text-xs font-bold px-6 py-2.5 rounded-xl shadow-xs transition">
+                    Save Component
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

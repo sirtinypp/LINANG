@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Training Schedule Cards - LINANG CMS{% endblock %}
+
+{% block content %}
+<div class="bg-slate-100/60 min-h-screen py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6">
+
+        <!-- Top Breadcrumbs & Nav -->
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2 text-xs text-slate-500">
+                <a href="{% url 'cms_dashboard' %}" class="hover:text-upgreen font-medium flex items-center gap-1">
+                    <i class="fa-solid fa-arrow-left"></i> CMS Dashboard
+                </a>
+                <span>/</span>
+                <span class="text-slate-800 font-bold">Schedule Cards & Modal Captions</span>
+            </div>
+            <a href="{% url 'portal_home' %}#schedule" target="_blank" class="text-xs font-bold text-upgreen hover:underline flex items-center gap-1">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Preview On Live Site
+            </a>
+        </div>
+
+        <!-- Header Banner -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-upgreen text-xs font-bold uppercase tracking-wider mb-2 border border-emerald-200/60">
+                    <i class="fa-solid fa-calendar-days"></i> Homepage Schedule Cards
+                </div>
+                <h1 class="text-2xl font-extrabold text-slate-900 font-serif-up">
+                    Training Schedule Cards & Pop-up Captions
+                </h1>
+                <p class="text-xs text-slate-500 mt-1 max-w-2xl">
+                    Customize the card banner images, badges, dates, venues, facilitators, and full unsummarized narrative documentation displayed inside the interactive modal pop-ups.
+                </p>
+            </div>
+
+            <!-- Program Filter Pills -->
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold self-start md:self-auto">
+                <a href="?program=ALL" class="px-3 py-1.5 rounded-lg transition {% if selected_program == 'ALL' %}bg-upgreen text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                    All ({{ runs|length }})
+                </a>
+                <a href="?program=LINANG 1.0" class="px-3 py-1.5 rounded-lg transition {% if selected_program == 'LINANG 1.0' %}bg-upgreen text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                    LINANG 1.0
+                </a>
+                <a href="?program=LINANG 1.1" class="px-3 py-1.5 rounded-lg transition {% if selected_program == 'LINANG 1.1' %}bg-upgreen text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                    LINANG 1.1
+                </a>
+                <a href="?program=LINANG 2.0" class="px-3 py-1.5 rounded-lg transition {% if selected_program == 'LINANG 2.0' %}bg-upgreen text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                    LINANG 2.0
+                </a>
+            </div>
+        </div>
+
+        <!-- Cards List Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for r in runs %}
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col justify-between hover:border-emerald-500/60 transition group">
+                <!-- Card Thumbnail & Badge -->
+                <div class="relative h-44 bg-slate-950 overflow-hidden">
+                    {% if r.banner_image %}
+                        <img src="{{ r.banner_image.url }}" alt="{{ r.batch_run_code }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    {% elif r.image_url %}
+                        <img src="{% static r.image_url %}" alt="{{ r.batch_run_code }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-slate-500 text-xs">No Image Set</div>
+                    {% endif %}
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                    
+                    <div class="absolute top-2.5 left-2.5">
+                        <span class="bg-white/95 text-upgreen font-bold text-[10px] px-2.5 py-0.5 rounded-full shadow-xs">
+                            {{ r.card_badge|default:r.program_type }}
+                        </span>
+                    </div>
+                    <div class="absolute top-2.5 right-2.5">
+                        <span class="bg-black/60 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full border border-white/20">
+                            {{ r.actual_participants }} Pax
+                        </span>
+                    </div>
+
+                    <div class="absolute bottom-2.5 left-3 right-3 text-white">
+                        <span class="text-[9px] uppercase font-bold tracking-wider text-emerald-300">{{ r.cu.code }} • {{ r.program_type }}</span>
+                        <h3 class="text-sm font-extrabold leading-tight drop-shadow-xs">{{ r.batch_run_code }}</h3>
+                    </div>
+                </div>
+
+                <!-- Card Content & Caption Snippet -->
+                <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                    <div class="space-y-1.5 text-xs">
+                        <div class="flex items-start gap-1.5 text-slate-700">
+                            <i class="fa-solid fa-calendar-day text-upgreen mt-0.5 text-[11px]"></i>
+                            <span class="font-medium text-[11px]">{{ r.training_dates }}</span>
+                        </div>
+                        <div class="flex items-start gap-1.5 text-slate-500">
+                            <i class="fa-solid fa-location-dot text-slate-400 mt-0.5 text-[11px]"></i>
+                            <span class="truncate text-[11px]">{{ r.venue|default:"No venue specified" }}</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100">
+                            <p class="text-[11px] text-slate-600 line-clamp-3 leading-relaxed">
+                                {{ r.popup_caption|default:"No narrative caption written yet." }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-[10px] text-slate-400 font-medium">Batch #{{ r.id }}</span>
+                        <a href="{% url 'cms_schedule_card_edit' r.id %}" class="bg-upgreen hover:bg-[#013218] text-white text-xs font-bold px-3 py-1.5 rounded-xl transition shadow-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-pen-to-square text-[10px]"></i> Edit Card & Caption
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-3 text-center py-12 bg-white rounded-2xl border border-slate-200">
+                <p class="text-sm text-slate-500">No program runs found matching the filter.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

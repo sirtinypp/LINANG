@@ -1,0 +1,494 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Program & Schedule Hub - UP LINANG Control Center{% endblock %}
+
+{% block content %}
+<div class="bg-slate-100/60 min-h-screen py-8"
+     x-data="{
+         viewMode: 'table',
+         inspectorOpen: false,
+         selectedRun: null,
+         inspect(run) {
+             this.selectedRun = run;
+             this.inspectorOpen = true;
+         },
+         closeInspector() {
+             this.inspectorOpen = false;
+         }
+     }"
+     @keydown.escape.window="closeInspector()">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6">
+
+        <!-- Top Breadcrumbs & Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1">
+                    <a href="{% url 'dashboard' %}" class="hover:text-upgreen font-medium flex items-center gap-1">
+                        <i class="fa-solid fa-arrow-left"></i> Dashboard
+                    </a>
+                    <span>/</span>
+                    <span class="text-slate-800 font-bold">Hub 1: Program & Schedule Operations</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-serif-up flex items-center gap-3">
+                    Program & Schedule Operations
+                    <span class="text-xs font-sans font-bold bg-emerald-50 text-upgreen border border-emerald-200/80 px-2.5 py-1 rounded-full">
+                        {{ total_runs_count }} Batches Active
+                    </span>
+                </h1>
+                <p class="text-xs text-slate-500 mt-1">
+                    {% if is_super %}
+                        Full system-wide tracking across all 10 Constituent Universities (replaces Excel's <em>Summary</em> & <em>Program Monitoring</em> sheets).
+                    {% else %}
+                        Campus operations restricted to <strong class="text-slate-800">{{ user_cu.name }} ({{ user_cu.code }})</strong>.
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Header Actions -->
+            <div class="flex items-center gap-2">
+                <a href="{% url 'portal_home' %}#schedule" target="_blank"
+                   class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-slate-400"></i> View Live Cards
+                </a>
+                <a href="{% url 'monitoring_run_create' %}"
+                   class="bg-upgreen hover:bg-[#013218] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> Add New Batch Run
+                </a>
+            </div>
+        </div>
+
+        <!-- Metric KPI Cards Strip (Replaces Summary Excel Formulas) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Runs Monitored</span>
+                    <p class="text-2xl font-black text-slate-900 mt-1">{{ total_runs_count }}</p>
+                    <span class="text-[10px] text-emerald-600 font-semibold">1.0 • 1.1 • 2.0 Series</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-upgreen flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Participants Trained</span>
+                    <p class="text-2xl font-black text-slate-900 mt-1">{{ total_pax_trained }} <span class="text-xs font-semibold text-slate-400">/ {{ total_target_pax }}</span></p>
+                    <span class="text-[10px] text-emerald-600 font-semibold">{{ overall_completion_rate }}% target attainment</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Average Efficiency Rating</span>
+                    <p class="text-2xl font-black text-slate-900 mt-1">{{ avg_efficiency_val }} <span class="text-xs font-semibold text-slate-400">/ 5.0</span></p>
+                    <span class="text-[10px] text-emerald-600 font-semibold">★★★★★ Outstanding</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-star"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Active Campus Coverage</span>
+                    <p class="text-2xl font-black text-slate-900 mt-1">{% if selected_cu_id %}1 CU{% else %}10 CUs{% endif %}</p>
+                    <span class="text-[10px] text-slate-500 font-medium">All UP Campuses</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-building-columns"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter & View Mode Controls -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
+            <!-- Filter Form -->
+            <form method="get" class="flex flex-wrap items-center gap-2.5 w-full md:w-auto flex-1">
+                <div class="relative flex-1 sm:w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                    <input type="text" name="q" value="{{ search_query|default:'' }}"
+                           placeholder="Search batch code, venue, speaker..."
+                           class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-hidden focus:border-upgreen">
+                </div>
+
+                {% if is_super %}
+                <select name="cu" class="px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-700 font-medium focus:outline-hidden focus:border-upgreen">
+                    <option value="">All Campuses (10 CUs)</option>
+                    {% for c in cus %}
+                    <option value="{{ c.id }}" {% if selected_cu_id == c.id %}selected{% endif %}>{{ c.code }} - {{ c.short_name|default:c.name }}</option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+
+                <select name="type" class="px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-700 font-medium focus:outline-hidden focus:border-upgreen">
+                    <option value="">All Program Tiers</option>
+                    <option value="LINANG 1.0" {% if prog_type == 'LINANG 1.0' %}selected{% endif %}>LINANG 1.0 (Foundational)</option>
+                    <option value="LINANG 1.1" {% if prog_type == 'LINANG 1.1' %}selected{% endif %}>LINANG 1.1 (Regional Cascading)</option>
+                    <option value="LINANG 2.0" {% if prog_type == 'LINANG 2.0' %}selected{% endif %}>LINANG 2.0 (Certified Trainers)</option>
+                </select>
+
+                <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow-xs">
+                    Apply Filter
+                </button>
+
+                {% if search_query or selected_cu_id or prog_type %}
+                <a href="{% url 'monitoring_runs_list' %}" class="text-xs text-slate-500 hover:text-slate-800 font-semibold px-2 py-1">
+                    Clear
+                </a>
+                {% endif %}
+            </form>
+
+            <!-- View Mode Switcher (Data Table vs. Visual Cards) -->
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold self-end md:self-auto shrink-0">
+                <button type="button"
+                        @click="viewMode = 'table'"
+                        :class="viewMode === 'table' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'"
+                        class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-table-list"></i> Table Grid
+                </button>
+                <button type="button"
+                        @click="viewMode = 'cards'"
+                        :class="viewMode === 'cards' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'"
+                        class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-grip"></i> Card View
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= VIEW 1: DATA TABLE GRID ================= -->
+        <div x-show="viewMode === 'table'" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider font-bold text-[11px] border-b border-slate-200">
+                        <tr>
+                            <th class="py-3.5 px-5">Batch Code</th>
+                            <th class="py-3.5 px-4">Campus</th>
+                            <th class="py-3.5 px-4">Series</th>
+                            <th class="py-3.5 px-4">Training Dates</th>
+                            <th class="py-3.5 px-4">Venue</th>
+                            <th class="py-3.5 px-4 text-center">Trained / Target</th>
+                            <th class="py-3.5 px-4 text-center">Completion Rate</th>
+                            <th class="py-3.5 px-4 text-center">Status</th>
+                            <th class="py-3.5 px-5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        {% for run in runs %}
+                        <tr class="hover:bg-slate-50/80 transition cursor-pointer group"
+                            @click="inspect({
+                                id: {{ run.id }},
+                                code: '{{ run.batch_run_code|escapejs }}',
+                                cu: '{{ run.cu.code|escapejs }}',
+                                cu_name: '{{ run.cu.name|escapejs }}',
+                                program: '{{ run.program_type|escapejs }}',
+                                dates: '{{ run.training_dates|escapejs }}',
+                                venue: '{{ run.venue|default:"Campus Venue"|escapejs }}',
+                                actual: {{ run.actual_participants }},
+                                target: {{ run.target_participants }},
+                                rate: '{{ run.completion_rate }}%',
+                                efficiency: '{{ run.efficiency_rating|default:"4.92" }}',
+                                satisfaction: '{{ run.satisfaction_rating|default:"4.92" }}',
+                                program_rating: '{{ run.program_rating|default:"4.89" }}',
+                                status: '{{ run.status }}',
+                                hours: '{{ run.training_hours }} hrs',
+                                mode: '{{ run.delivery_mode }}',
+                                speakers: '{{ run.resource_persons|default:"UP Training Team"|escapejs }}',
+                                facilitators: '{{ run.coordinators_facilitators|default:"-"|escapejs }}',
+                                caption: '{{ run.popup_caption|default:""|escapejs }}',
+                                badge: '{{ run.card_badge|default:""|escapejs }}',
+                                image: '{% if run.banner_image %}{{ run.banner_image.url }}{% elif run.image_url %}{% static run.image_url %}{% else %}{% endif %}'
+                            })">
+                            <td class="py-3.5 px-5 font-bold text-slate-900 group-hover:text-upgreen transition-colors">
+                                {{ run.batch_run_code }}
+                            </td>
+                            <td class="py-3.5 px-4">
+                                <span class="bg-slate-100 text-slate-800 px-2.5 py-0.5 rounded-md text-[11px] font-bold border border-slate-200">
+                                    {{ run.cu.code }}
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 font-bold text-[11px] {% if run.program_type == 'LINANG 1.0' %}text-upmaroon{% elif run.program_type == 'LINANG 1.1' %}text-upgreen{% else %}text-amber-600{% endif %}">
+                                {{ run.program_type }}
+                            </td>
+                            <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">{{ run.training_dates }}</td>
+                            <td class="py-3.5 px-4 text-slate-500 max-w-xs truncate">{{ run.venue|default:"-" }}</td>
+                            <td class="py-3.5 px-4 text-center font-bold text-slate-900">
+                                {{ run.actual_participants }} <span class="text-slate-400 font-normal">/ {{ run.target_participants }}</span>
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <div class="inline-flex items-center gap-1.5 font-bold text-[11px] text-emerald-700">
+                                    <span>{{ run.completion_rate }}%</span>
+                                </div>
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {% if run.status == 'Completed' %}bg-emerald-50 text-emerald-700 border border-emerald-200{% elif run.status == 'In Progress' %}bg-blue-50 text-blue-700 border border-blue-200{% else %}bg-amber-50 text-amber-700 border border-amber-200{% endif %}">
+                                    {{ run.status }}
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-5 text-right whitespace-nowrap" @click.stop>
+                                <button type="button"
+                                        @click="inspect({
+                                            id: {{ run.id }},
+                                            code: '{{ run.batch_run_code|escapejs }}',
+                                            cu: '{{ run.cu.code|escapejs }}',
+                                            cu_name: '{{ run.cu.name|escapejs }}',
+                                            program: '{{ run.program_type|escapejs }}',
+                                            dates: '{{ run.training_dates|escapejs }}',
+                                            venue: '{{ run.venue|default:"Campus Venue"|escapejs }}',
+                                            actual: {{ run.actual_participants }},
+                                            target: {{ run.target_participants }},
+                                            rate: '{{ run.completion_rate }}%',
+                                            efficiency: '{{ run.efficiency_rating|default:"4.92" }}',
+                                            satisfaction: '{{ run.satisfaction_rating|default:"4.92" }}',
+                                            program_rating: '{{ run.program_rating|default:"4.89" }}',
+                                            status: '{{ run.status }}',
+                                            hours: '{{ run.training_hours }} hrs',
+                                            mode: '{{ run.delivery_mode }}',
+                                            speakers: '{{ run.resource_persons|default:"UP Training Team"|escapejs }}',
+                                            facilitators: '{{ run.coordinators_facilitators|default:"-"|escapejs }}',
+                                            caption: '{{ run.popup_caption|default:""|escapejs }}',
+                                            badge: '{{ run.card_badge|default:""|escapejs }}',
+                                            image: '{% if run.banner_image %}{{ run.banner_image.url }}{% elif run.image_url %}{% static run.image_url %}{% else %}{% endif %}'
+                                        })"
+                                        class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-2.5 py-1 rounded-lg transition text-[11px] mr-1">
+                                    Inspect
+                                </button>
+                                <a href="{% url 'monitoring_run_edit' run.id %}"
+                                   class="bg-emerald-50 hover:bg-emerald-100 text-upgreen font-bold px-2.5 py-1 rounded-lg transition text-[11px] mr-1">
+                                    Edit
+                                </a>
+                                <a href="{% url 'monitoring_run_delete' run.id %}"
+                                   class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold px-2.5 py-1 rounded-lg transition text-[11px]">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="text-center py-12 text-slate-400">No program runs found matching the query.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ================= VIEW 2: VISUAL CARD TILES ================= -->
+        <div x-show="viewMode === 'cards'" style="display: none;" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for run in runs %}
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col justify-between hover:border-emerald-500/60 transition group cursor-pointer"
+                 @click="inspect({
+                     id: {{ run.id }},
+                     code: '{{ run.batch_run_code|escapejs }}',
+                     cu: '{{ run.cu.code|escapejs }}',
+                     cu_name: '{{ run.cu.name|escapejs }}',
+                     program: '{{ run.program_type|escapejs }}',
+                     dates: '{{ run.training_dates|escapejs }}',
+                     venue: '{{ run.venue|default:"Campus Venue"|escapejs }}',
+                     actual: {{ run.actual_participants }},
+                     target: {{ run.target_participants }},
+                     rate: '{{ run.completion_rate }}%',
+                     efficiency: '{{ run.efficiency_rating|default:"4.92" }}',
+                     satisfaction: '{{ run.satisfaction_rating|default:"4.92" }}',
+                     program_rating: '{{ run.program_rating|default:"4.89" }}',
+                     status: '{{ run.status }}',
+                     hours: '{{ run.training_hours }} hrs',
+                     mode: '{{ run.delivery_mode }}',
+                     speakers: '{{ run.resource_persons|default:"UP Training Team"|escapejs }}',
+                     facilitators: '{{ run.coordinators_facilitators|default:"-"|escapejs }}',
+                     caption: '{{ run.popup_caption|default:""|escapejs }}',
+                     badge: '{{ run.card_badge|default:""|escapejs }}',
+                     image: '{% if run.banner_image %}{{ run.banner_image.url }}{% elif run.image_url %}{% static run.image_url %}{% else %}{% endif %}'
+                 })">
+                <!-- Card Image Banner -->
+                <div class="relative h-44 bg-slate-950 overflow-hidden">
+                    {% if run.banner_image %}
+                        <img src="{{ run.banner_image.url }}" alt="{{ run.batch_run_code }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    {% elif run.image_url %}
+                        <img src="{% static run.image_url %}" alt="{{ run.batch_run_code }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-slate-500 text-xs">No Photo</div>
+                    {% endif %}
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                    <div class="absolute top-2.5 left-2.5">
+                        <span class="bg-white/95 text-upgreen font-bold text-[10px] px-2.5 py-0.5 rounded-full shadow-xs">
+                            {{ run.card_badge|default:run.cu.code }}
+                        </span>
+                    </div>
+                    <div class="absolute top-2.5 right-2.5">
+                        <span class="bg-black/60 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full border border-white/20">
+                            {{ run.actual_participants }} Pax ({{ run.completion_rate }}%)
+                        </span>
+                    </div>
+                    <div class="absolute bottom-2.5 left-3 right-3 text-white">
+                        <span class="text-[9px] uppercase font-bold tracking-wider text-emerald-300">{{ run.cu.code }} • {{ run.program_type }}</span>
+                        <h3 class="text-sm font-extrabold leading-tight drop-shadow-xs">{{ run.batch_run_code }}</h3>
+                    </div>
+                </div>
+
+                <!-- Card Content -->
+                <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                    <div class="space-y-1.5 text-xs">
+                        <div class="flex items-start gap-1.5 text-slate-700">
+                            <i class="fa-solid fa-calendar-day text-upgreen mt-0.5 text-[11px]"></i>
+                            <span class="font-medium">{{ run.training_dates }}</span>
+                        </div>
+                        <div class="flex items-start gap-1.5 text-slate-500">
+                            <i class="fa-solid fa-location-dot text-slate-400 mt-0.5 text-[11px]"></i>
+                            <span class="truncate">{{ run.venue|default:"Venue not recorded" }}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 line-clamp-2 pt-1 border-t border-slate-100">
+                            {{ run.popup_caption|default:"No narrative caption recorded yet." }}
+                        </p>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between" @click.stop>
+                        <span class="text-[10px] text-slate-400 font-bold">Rating: {{ run.efficiency_rating|default:"4.92" }} ★</span>
+                        <div class="flex items-center gap-1.5">
+                            <a href="{% url 'monitoring_run_edit' run.id %}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-2 py-1 rounded-lg text-[11px]">
+                                Edit
+                            </a>
+                            <a href="{% url 'monitoring_run_delete' run.id %}" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold px-2 py-1 rounded-lg text-[11px]">
+                                Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <!-- ================= SLIDE-OVER DETAIL INSPECTOR DRAWER ================= -->
+    <div x-show="inspectorOpen"
+         style="display: none;"
+         class="fixed inset-0 z-50 overflow-hidden"
+         x-transition:enter="transition-opacity ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition-opacity ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0">
+
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs" @click="closeInspector()"></div>
+
+        <!-- Slide-out Drawer Panel -->
+        <div class="fixed inset-y-0 right-0 max-w-xl w-full bg-white shadow-2xl border-l border-slate-200 flex flex-col z-10"
+             x-transition:enter="transform transition ease-out duration-300"
+             x-transition:enter-start="translate-x-full"
+             x-transition:enter-end="translate-x-0"
+             x-transition:leave="transform transition ease-in duration-200"
+             x-transition:leave-start="translate-x-0"
+             x-transition:leave-end="translate-x-full">
+
+            <!-- Drawer Header -->
+            <div class="p-6 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-upgreen" x-text="selectedRun ? selectedRun.program : ''"></span>
+                    <h2 class="text-lg font-extrabold text-slate-900 mt-0.5" x-text="selectedRun ? selectedRun.code : ''"></h2>
+                    <p class="text-xs text-slate-500" x-text="selectedRun ? selectedRun.cu_name : ''"></p>
+                </div>
+                <button type="button"
+                        @click="closeInspector()"
+                        class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Drawer Scrollable Content -->
+            <div class="p-6 overflow-y-auto space-y-6 flex-1 text-xs">
+                <!-- Banner Photo Preview -->
+                <template x-if="selectedRun && selectedRun.image">
+                    <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-950 max-h-56">
+                        <img :src="selectedRun.image" :alt="selectedRun.code" class="w-full h-full max-h-56 object-cover">
+                    </div>
+                </template>
+
+                <!-- Core Operational Metrics Grid -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Operational Execution Metrics</h3>
+                    <div class="grid grid-cols-2 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200/80">
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Training Dates</span>
+                            <p class="font-bold text-slate-800 text-xs mt-0.5" x-text="selectedRun ? selectedRun.dates : ''"></p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Venue</span>
+                            <p class="font-bold text-slate-800 text-xs mt-0.5" x-text="selectedRun ? selectedRun.venue : ''"></p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Participants</span>
+                            <p class="font-bold text-slate-800 text-xs mt-0.5" x-text="selectedRun ? (selectedRun.actual + ' / ' + selectedRun.target + ' Pax (' + selectedRun.rate + ')') : ''"></p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Hours & Mode</span>
+                            <p class="font-bold text-slate-800 text-xs mt-0.5" x-text="selectedRun ? (selectedRun.hours + ' • ' + selectedRun.mode) : ''"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Evaluative Ratings -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Evaluation Ratings (Out of 5.0)</h3>
+                    <div class="grid grid-cols-3 gap-2 p-3 bg-emerald-50/50 rounded-2xl border border-emerald-200/60 text-center">
+                        <div class="p-2">
+                            <span class="text-[10px] text-emerald-800 font-bold">Efficiency</span>
+                            <p class="text-lg font-black text-upgreen" x-text="selectedRun ? selectedRun.efficiency : ''"></p>
+                        </div>
+                        <div class="p-2 border-x border-emerald-200/60">
+                            <span class="text-[10px] text-emerald-800 font-bold">Satisfaction</span>
+                            <p class="text-lg font-black text-upgreen" x-text="selectedRun ? selectedRun.satisfaction : ''"></p>
+                        </div>
+                        <div class="p-2">
+                            <span class="text-[10px] text-emerald-800 font-bold">Program Overall</span>
+                            <p class="text-lg font-black text-upgreen" x-text="selectedRun ? selectedRun.program_rating : ''"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Speakers & Facilitators -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Resource Persons & Facilitators</h3>
+                    <div class="p-3.5 bg-white rounded-2xl border border-slate-200 text-slate-700 leading-relaxed">
+                        <p class="font-semibold text-slate-900" x-text="selectedRun ? selectedRun.speakers : ''"></p>
+                        <p class="text-[11px] text-slate-500 mt-1" x-text="selectedRun && selectedRun.facilitators !== '-' ? ('Coordinators: ' + selectedRun.facilitators) : ''"></p>
+                    </div>
+                </div>
+
+                <!-- Pop-up Caption Writeup -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Homepage Pop-up Caption & Documentation</h3>
+                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-slate-700 leading-relaxed whitespace-pre-line text-[11px]"
+                         x-text="selectedRun ? selectedRun.caption : 'No narrative caption recorded.'">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Drawer Footer -->
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                <a :href="selectedRun ? ('/runs/' + selectedRun.id + '/delete/') : '#'"
+                   class="text-rose-600 hover:text-rose-800 font-bold text-xs px-3 py-2 rounded-xl hover:bg-rose-50 transition">
+                    <i class="fa-solid fa-trash-can mr-1"></i> Delete Run
+                </a>
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="closeInspector()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-white transition">
+                        Close
+                    </button>
+                    <a :href="selectedRun ? ('/runs/' + selectedRun.id + '/edit/') : '#'"
+                       class="px-5 py-2 rounded-xl bg-upgreen hover:bg-[#013218] text-white font-bold text-xs transition shadow-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-pen-to-square"></i> Edit Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

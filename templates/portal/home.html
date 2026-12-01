@@ -1,0 +1,1078 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ setting.site_title|default:"LINANG" }} - UP OVPA Human Resource Development{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Modern backdrop blur floating pill */
+    .floating-nav-pill {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(229, 231, 235, 0.9);
+        box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.08), 0 0 1px 1px rgba(0, 0, 0, 0.04);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50/50 text-slate-800 min-h-screen relative" x-data="{
+    activeSection: 'overview'
+}" @scroll.window="
+    let sections = ['overview', 'stories', 'schedule', 'curriculum', 'resources', 'contact'];
+    let scrollPos = window.pageYOffset + 250;
+    for (let s of sections) {
+        let el = document.getElementById(s);
+        if (el && el.offsetTop <= scrollPos && (el.offsetTop + el.offsetHeight) > scrollPos) {
+            activeSection = s;
+        }
+    }
+">
+
+    <!-- ============================================================ -->
+    <!-- FLOATING DOCK SIDEBAR (MODERN GLASSMORPHIC OVERLAY)          -->
+    <!-- ============================================================ -->
+    <aside class="fixed left-5 top-1/2 -translate-y-1/2 z-50 transition-all duration-300 hidden md:block">
+        <div class="floating-nav-pill rounded-2xl p-2 flex flex-col items-center space-y-2">
+            
+            <!-- UP System Monogram Pill (Forest Green Dominant) -->
+            <a href="#overview" class="w-10 h-10 rounded-xl bg-upgreen hover:bg-upgreen-dark flex items-center justify-center text-emerald-200 font-bold text-sm shadow hover:scale-105 transition" title="Go to top">
+                UP
+            </a>
+
+            <div class="w-6 h-[1px] bg-slate-200 my-1"></div>
+
+            <!-- Anchor Navigation Icons -->
+            <nav class="flex flex-col space-y-1 text-xs">
+                <!-- Anchor 1: Overview -->
+                <a href="#overview" 
+                    :class="activeSection === 'overview' ? 'bg-upgreen text-white font-semibold shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    class="flex items-center space-x-2.5 px-3 py-2 rounded-xl transition group relative">
+                    <i class="fa-solid fa-house-chimney text-xs"></i>
+                    <span class="text-xs hidden lg:inline font-medium">Overview</span>
+                    <span class="absolute left-full ml-3 px-2.5 py-1 bg-slate-900 text-white rounded text-[11px] whitespace-nowrap opacity-0 group-hover:opacity-100 transition lg:hidden pointer-events-none shadow-md">Overview</span>
+                </a>
+
+                <!-- Anchor 2: Stories -->
+                <a href="#stories" 
+                    :class="activeSection === 'stories' ? 'bg-upgreen text-white font-semibold shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    class="flex items-center space-x-2.5 px-3 py-2 rounded-xl transition group relative">
+                    <i class="fa-solid fa-newspaper text-xs"></i>
+                    <span class="text-xs hidden lg:inline font-medium">Stories</span>
+                    <span class="absolute left-full ml-3 px-2.5 py-1 bg-slate-900 text-white rounded text-[11px] whitespace-nowrap opacity-0 group-hover:opacity-100 transition lg:hidden pointer-events-none shadow-md">Stories</span>
+                </a>
+
+                <!-- Anchor 3: Schedules -->
+                <a href="#schedule" 
+                    :class="activeSection === 'schedule' ? 'bg-upgreen text-white font-semibold shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    class="flex items-center space-x-2.5 px-3 py-2 rounded-xl transition group relative">
+                    <i class="fa-solid fa-calendar-days text-xs"></i>
+                    <span class="text-xs hidden lg:inline font-medium">Schedule</span>
+                    <span class="absolute left-full ml-3 px-2.5 py-1 bg-slate-900 text-white rounded text-[11px] whitespace-nowrap opacity-0 group-hover:opacity-100 transition lg:hidden pointer-events-none shadow-md">Schedule</span>
+                </a>
+
+                <!-- Anchor 4: Curriculum Modules -->
+                <a href="#curriculum" 
+                    :class="activeSection === 'curriculum' ? 'bg-upgreen text-white font-semibold shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    class="flex items-center space-x-2.5 px-3 py-2 rounded-xl transition group relative">
+                    <i class="fa-solid fa-layer-group text-xs"></i>
+                    <span class="text-xs hidden lg:inline font-medium">Modules</span>
+                    <span class="absolute left-full ml-3 px-2.5 py-1 bg-slate-900 text-white rounded text-[11px] whitespace-nowrap opacity-0 group-hover:opacity-100 transition lg:hidden pointer-events-none shadow-md">Modules</span>
+                </a>
+
+                <!-- Anchor 5: Downloads -->
+                <a href="#resources" 
+                    :class="activeSection === 'resources' ? 'bg-upgreen text-white font-semibold shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    class="flex items-center space-x-2.5 px-3 py-2 rounded-xl transition group relative">
+                    <i class="fa-solid fa-file-arrow-down text-xs"></i>
+                    <span class="text-xs hidden lg:inline font-medium">Resources</span>
+                    <span class="absolute left-full ml-3 px-2.5 py-1 bg-slate-900 text-white rounded text-[11px] whitespace-nowrap opacity-0 group-hover:opacity-100 transition lg:hidden pointer-events-none shadow-md">Resources</span>
+                </a>
+
+                <!-- Anchor 6: Contact -->
+                <a href="#contact" 
+                    :class="activeSection === 'contact' ? 'bg-upgreen text-white font-semibold shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+                    class="flex items-center space-x-2.5 px-3 py-2 rounded-xl transition group relative">
+                    <i class="fa-solid fa-circle-info text-xs"></i>
+                    <span class="text-xs hidden lg:inline font-medium">Contact</span>
+                    <span class="absolute left-full ml-3 px-2.5 py-1 bg-slate-900 text-white rounded text-[11px] whitespace-nowrap opacity-0 group-hover:opacity-100 transition lg:hidden pointer-events-none shadow-md">Contact</span>
+                </a>
+            </nav>
+
+            <div class="w-6 h-[1px] bg-slate-200 my-1"></div>
+
+            <!-- Quick Action Shortcuts -->
+            <div class="flex flex-col space-y-1.5 pt-1">
+                <a href="{% url 'dashboard' %}" title="Open Monitoring Dashboard" class="w-9 h-9 rounded-xl bg-upgreen hover:bg-upgreen-dark text-white flex items-center justify-center transition shadow-xs text-xs">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </a>
+
+                {% if user.is_authenticated and user.is_superuser %}
+                <a href="{% url 'cms_dashboard' %}" title="Open CMS Portal" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-black text-white flex items-center justify-center transition shadow-xs text-xs">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </a>
+                {% endif %}
+            </div>
+
+        </div>
+    </aside>
+
+    <!-- Mobile Floating Navigation Bottom Pill -->
+    <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 md:hidden">
+        <div class="floating-nav-pill rounded-full px-5 py-3 flex items-center space-x-5 shadow-xl text-slate-600">
+            <a href="#overview" class="hover:text-upgreen"><i class="fa-solid fa-house-chimney"></i></a>
+            <a href="#stories" class="hover:text-upgreen"><i class="fa-solid fa-newspaper"></i></a>
+            <a href="#schedule" class="hover:text-upgreen"><i class="fa-solid fa-calendar-days"></i></a>
+            <a href="#curriculum" class="hover:text-upgreen"><i class="fa-solid fa-layer-group"></i></a>
+            <a href="#resources" class="hover:text-upgreen"><i class="fa-solid fa-file-arrow-down"></i></a>
+            <a href="{% url 'dashboard' %}" class="text-upgreen"><i class="fa-solid fa-chart-pie"></i></a>
+        </div>
+    </div>
+
+    <!-- MAIN BODY CONTAINER -->
+    <div class="w-full">
+
+        <!-- ============================================================ -->
+        <!-- SECTION 1: OFFICIAL HIGH-DEFINITION HERO HEADER (#overview)   -->
+        <!-- ============================================================ -->
+        <section id="overview" class="bg-white border-b border-slate-200 pb-14">
+            
+            <!-- High-Definition Native Hero Masthead (Zero pixelation, 100% vector typography) -->
+            <div class="relative w-full bg-gradient-to-br from-[#013218] via-[#014421] to-[#012512] text-white overflow-hidden shadow-md">
+                
+                <!-- Background Subtle Geometric Radial Glow & Grid Pattern -->
+                <div class="absolute inset-0 opacity-10 pointer-events-none" 
+                     style="background-image: radial-gradient(#F1B82D 1px, transparent 1px); background-size: 24px 24px;"></div>
+                
+                <div class="absolute -right-20 -top-20 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-20 -bottom-20 w-96 h-96 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16 relative z-10">
+                    <div class="flex flex-col lg:flex-row items-center justify-between gap-8 sm:gap-12">
+                        
+                        <!-- Left Content Column -->
+                        <div class="flex-1 text-center lg:text-left space-y-5">
+                            
+                            <!-- Institutional Masthead Strip -->
+                            <div class="inline-flex items-center gap-2.5 bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold tracking-wider text-emerald-200">
+                                <span class="w-2 h-2 rounded-full bg-upgold animate-pulse"></span>
+                                <span class="uppercase tracking-widest font-bold text-white">University of the Philippines</span>
+                                <span class="text-white/40">•</span>
+                                <span class="text-emerald-100/90 font-medium hidden sm:inline">Office of the Vice President for Administration (OVPA)</span>
+                            </div>
+
+                            <!-- Main Brand Title & Acronym -->
+                            <div class="space-y-2">
+                                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white font-serif-up leading-none drop-shadow-sm flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+                                    <span>LINANG</span>
+                                    <span class="text-xs sm:text-sm font-sans font-bold tracking-widest uppercase bg-upgold text-slate-900 px-3 py-1 rounded-full shadow-sm">
+                                        Program Portal
+                                    </span>
+                                </h1>
+                                <p class="text-base sm:text-lg lg:text-xl font-medium text-emerald-100 max-w-2xl leading-snug">
+                                    Mga Serye ng Pagsasanay para sa Pagpapaunlad ng Paglilingkod sa Pamantasan at Bayan
+                                </p>
+                            </div>
+
+                            <!-- Program Pillar Tag Pills -->
+                            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1 text-xs">
+                                <span class="bg-emerald-900/60 border border-emerald-400/30 text-emerald-100 px-3 py-1 rounded-xl font-medium flex items-center gap-1.5">
+                                    <i class="fa-solid fa-certificate text-emerald-300"></i> LINANG 1.0 • 1.1 • 2.0
+                                </span>
+                                <span class="bg-emerald-900/60 border border-emerald-400/30 text-emerald-100 px-3 py-1 rounded-xl font-medium flex items-center gap-1.5">
+                                    <i class="fa-solid fa-graduation-cap text-amber-300"></i> Honor & Excellence in Public Service
+                                </span>
+                            </div>
+
+
+                            <!-- Quick Action Buttons -->
+                            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-3">
+                                <a href="#schedule" 
+                                   class="bg-upgold hover:bg-[#D9A74A] text-slate-950 text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition shadow-md hover:scale-[1.02] flex items-center gap-2">
+                                    <i class="fa-solid fa-calendar-days text-slate-900"></i> Training Schedule
+                                </a>
+                                <a href="#curriculum" 
+                                   class="bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold px-5 py-3 rounded-xl transition backdrop-blur-xs flex items-center gap-2">
+                                    <i class="fa-solid fa-layer-group text-emerald-200"></i> Curriculum Modules
+                                </a>
+                                <a href="{% url 'dashboard' %}" 
+                                   class="bg-emerald-950/80 hover:bg-black text-emerald-200 hover:text-white border border-emerald-600/40 text-xs sm:text-sm font-bold px-4 py-3 rounded-xl transition flex items-center gap-2">
+                                    <i class="fa-solid fa-gauge-high text-upgold"></i> Control Center
+                                </a>
+                            </div>
+
+                        </div>
+
+                        <!-- Right Column: High-Resolution UP Official Seal Showcase -->
+                        <div class="shrink-0 flex items-center justify-center">
+                            <div class="relative group">
+                                <!-- Glowing Aura Ring -->
+                                <div class="absolute -inset-3 bg-gradient-to-r from-emerald-400/25 via-amber-400/20 to-emerald-500/25 rounded-full blur-2xl group-hover:blur-3xl transition duration-500 pointer-events-none"></div>
+                                
+                                <div class="relative w-44 h-44 sm:w-56 sm:h-56 lg:w-64 lg:h-64 rounded-full bg-white/5 backdrop-blur-md p-4 sm:p-5 border border-white/20 shadow-2xl flex items-center justify-center">
+                                    <img src="{% static 'img/brand/up_seal_hd.png' %}" 
+                                         alt="Official Seal of the University of the Philippines" 
+                                         class="w-full h-full object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.45)] transform transition duration-500 group-hover:scale-105">
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+
+                <!-- Bottom Decorative Border Bar (UP Colors: Maroon & Gold Accents) -->
+                <div class="h-1.5 w-full bg-gradient-to-r from-upmaroon via-upgold to-emerald-400"></div>
+            </div>
+
+            <!-- Intro Overview (Program Rationale & Vision) -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-8 pt-10 pb-4 space-y-8">
+                
+                <!-- Enhanced Prominent Mission Intro Paragraph -->
+                <div class="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200/90 shadow-xs max-w-7xl mx-auto text-center space-y-6">
+                    <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200/80 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider text-upgreen">
+                        <i class="fa-solid fa-seedling text-sm text-upgreen"></i>
+                        <span>Program Rationale & Vision</span>
+                    </div>
+                    <p class="text-base sm:text-xl lg:text-[22px] text-slate-800 leading-relaxed font-normal max-w-6xl mx-auto">
+                        Inspired by the University of the Philippines' motto <strong class="text-slate-900 font-bold">"Honor and Excellence in the Service of the Nation,"</strong> the <strong class="text-upgreen font-bold">LINANG: Mga Serye ng Pagsasanay para sa Pagpapaunlad ng Paglilingkod sa Pamantasan at Bayan</strong> aims to cultivate dynamic relationships, social responsibility, appropriate behaviors, and quality of work for the University and the community by equipping employees with the needed knowledge, mindset, attitude, and skills in enhancing professional expertise and effective service delivery.
+                    </p>
+                </div>
+
+                <!-- Three Progressive Versions Transition Banner -->
+                <div class="relative rounded-2xl overflow-hidden border border-slate-300/80 shadow-md bg-stone-100">
+                    <!-- Quezon Hall Background Texture -->
+                    <div class="absolute inset-0 bg-cover bg-center opacity-20 pointer-events-none filter saturate-50"
+                         style="background-image: url('{% static 'img/banner/linang_header_banner.png' %}');"></div>
+
+                    <!-- Frosted Translucent Overlay -->
+                    <div class="relative z-10 bg-white/80 backdrop-blur-md px-6 sm:px-12 py-8 sm:py-10 text-center space-y-3">
+                        <div class="flex items-center justify-center gap-4">
+                            <span class="hidden sm:inline-block w-16 md:w-24 h-0.5 bg-stone-400"></span>
+                            <h3 class="text-2xl sm:text-3xl md:text-4xl font-normal text-slate-800 tracking-tight">
+                                The <span class="font-serif-up font-bold text-[#7B1113] tracking-wider drop-shadow-xs">UP LINANG PROGRAM</span>
+                            </h3>
+                            <span class="hidden sm:inline-block w-16 md:w-24 h-0.5 bg-stone-400"></span>
+                        </div>
+                        <p class="text-base sm:text-lg md:text-xl text-slate-700 font-normal max-w-4xl mx-auto leading-relaxed">
+                            is structured into three progressive versions to ensure quality delivery, sustainable scaling, and wider institutional reach.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- ============================================================ -->
+                <!-- PUBLIC IMPACT STATISTICS COUNTER (PROPOSAL ITEM #2)          -->
+                <!-- ============================================================ -->
+                <div class="pt-4">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                        
+                        <!-- Metric 1: Total Employees Trained -->
+                        <div class="bg-gradient-to-br from-emerald-950 via-emerald-900 to-[#013218] text-white rounded-2xl p-6 border border-emerald-800/40 shadow-sm relative overflow-hidden group hover:shadow-md transition">
+                            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-emerald-500/10 rounded-full blur-xl pointer-events-none"></div>
+                            <div class="flex items-center justify-between text-emerald-300 mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider">Total Trained</span>
+                                <i class="fa-solid fa-users-gear text-sm opacity-80"></i>
+                            </div>
+                            <div class="text-3xl sm:text-4xl font-extrabold font-serif-up tracking-tight text-white">
+                                {{ stats.total_trained|default:"1,489" }}<span class="text-upgold font-sans text-xl sm:text-2xl ml-0.5">+</span>
+                            </div>
+                            <p class="text-[11px] text-emerald-200/80 mt-1.5 font-medium leading-snug">
+                                UP Personnel & Leaders Across Campuses
+                            </p>
+                        </div>
+
+                        <!-- Metric 2: Program Runs Completed -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-xs hover:border-emerald-500/40 transition group">
+                            <div class="flex items-center justify-between text-slate-400 mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Batches & Runs</span>
+                                <i class="fa-solid fa-chalkboard-user text-sm text-upgreen"></i>
+                            </div>
+                            <div class="text-3xl sm:text-4xl font-extrabold font-serif-up tracking-tight text-slate-900">
+                                {{ stats.total_batches|default:"33" }}
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1.5 font-medium leading-snug">
+                                Implemented across 1.0, 1.1 & 2.0
+                            </p>
+                        </div>
+
+                        <!-- Metric 3: Constituent Universities Reached -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-xs hover:border-emerald-500/40 transition group">
+                            <div class="flex items-center justify-between text-slate-400 mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-600">CU Coverage</span>
+                                <i class="fa-solid fa-landmark text-sm text-upmaroon"></i>
+                            </div>
+                            <div class="text-3xl sm:text-4xl font-extrabold font-serif-up tracking-tight text-slate-900">
+                                {{ stats.total_cus|default:"10" }}<span class="text-upmaroon font-sans text-xl sm:text-2xl ml-0.5">/10</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1.5 font-medium leading-snug">
+                                All Autonomous Units System-wide
+                            </p>
+                        </div>
+
+                        <!-- Metric 4: Certified Trainers / Satisfaction -->
+                        <div class="bg-gradient-to-br from-[#7B1113] via-[#580809] to-[#3f0607] text-white rounded-2xl p-6 border border-red-900/40 shadow-sm relative overflow-hidden group hover:shadow-md transition">
+                            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-amber-500/10 rounded-full blur-xl pointer-events-none"></div>
+                            <div class="flex items-center justify-between text-amber-200 mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider">Certified Trainers</span>
+                                <i class="fa-solid fa-award text-sm opacity-80"></i>
+                            </div>
+                            <div class="text-3xl sm:text-4xl font-extrabold font-serif-up tracking-tight text-white">
+                                {{ stats.certified_trainers|default:"137" }}
+                            </div>
+                            <p class="text-[11px] text-amber-100/80 mt-1.5 font-medium leading-snug">
+                                {{ stats.satisfaction_score|default:"4.89" }}/5.00 Program Rating
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+
+
+        <!-- ============================================================ -->
+        <!-- SECTION 2: ARTICLES & FEATURE STORIES (#stories)             -->
+        <!-- ============================================================ -->
+        <section id="stories" class="max-w-7xl mx-auto px-4 sm:px-8 py-16 space-y-12">
+            <div class="border-b border-slate-200 pb-5">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Feature Stories & Highlights</h2>
+            </div>
+
+            <div class="space-y-14">
+                {% for article in articles %}
+                <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-shadow duration-200">
+                    
+                    {% if user.is_authenticated and user.is_superuser %}
+                    <div class="bg-slate-50 px-6 py-2 border-b border-slate-100 flex justify-end">
+                        <a href="{% url 'cms_article_edit' article.id %}" class="text-xs text-slate-600 hover:text-slate-900 font-medium inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit Article
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Main Story Content -->
+                    <div class="p-6 sm:p-10 space-y-6">
+                        <!-- Badges and Title -->
+                        <div class="space-y-2">
+                            {% if article.kicker %}
+                            <span class="inline-block text-xs font-bold uppercase tracking-wider text-upgreen bg-emerald-50 px-2.5 py-1 rounded-md">
+                                {{ article.kicker }}
+                            </span>
+                            {% endif %}
+                            
+                            <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-snug">
+                                {{ article.title }}
+                            </h3>
+                            
+                            {% if article.subtitle %}
+                            <p class="text-base text-slate-500 font-normal">
+                                {{ article.subtitle }}
+                            </p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Image Showcase -->
+                        {% if article.id == 1 %}
+                        <!-- Article 1: Two-Column Side-by-Side Cards (Core Team & Resource Speakers) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 pt-1">
+                            <!-- Card 1: LINANG Core Team -->
+                            <div class="rounded-2xl overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-md transition-shadow bg-slate-900/5 flex flex-col">
+                                <img src="{% static 'img/brand/linang_core_team.png' %}" 
+                                     alt="LINANG Core Team" 
+                                     class="w-full h-auto object-contain">
+                            </div>
+                            <!-- Card 2: LINANG Resource Speakers -->
+                            <div class="rounded-2xl overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-md transition-shadow bg-slate-900/5 flex flex-col">
+                                <img src="{% static 'img/brand/linang_resource_speakers.png' %}" 
+                                     alt="LINANG Resource Speakers" 
+                                     class="w-full h-auto object-contain">
+                            </div>
+                        </div>
+                        {% elif article.image_url or article.featured_image %}
+                        <div class="space-y-2.5">
+                            <div class="rounded-2xl overflow-hidden bg-slate-900/5 border border-slate-200 flex items-center justify-center">
+                                <img src="{% if article.featured_image %}{{ article.featured_image.url }}{% else %}{{ article.image_url }}{% endif %}" 
+                                    alt="{{ article.title }}" 
+                                    class="w-full max-h-[640px] sm:max-h-[720px] object-contain object-center">
+                            </div>
+                            {% if article.image_caption %}
+                            <p class="text-xs text-slate-500 leading-relaxed px-1">
+                                {% if article.figure_label %}<span class="font-semibold text-slate-700">{{ article.figure_label }}.</span>{% endif %}
+                                {{ article.image_caption }}
+                            </p>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Body Copy & Milestone Card -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-2">
+                            <div class="lg:col-span-8 space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed">
+                                {% if article.lead_paragraph %}
+                                <p class="text-base sm:text-lg font-semibold text-slate-900 leading-snug">
+                                    {{ article.lead_paragraph|safe }}
+                                </p>
+                                {% endif %}
+
+                                <div class="space-y-4 text-slate-700">
+                                    {{ article.body_content|safe|linebreaks }}
+                                </div>
+                            </div>
+
+                            <!-- Milestone Sidebar -->
+                            {% if article.sidebar_title or article.sidebar_content %}
+                            <div class="lg:col-span-4">
+                                <div class="bg-slate-50/80 rounded-xl p-5 border border-slate-200/80 space-y-3">
+                                    {% if article.sidebar_title %}
+                                    <div class="flex items-center gap-2 pb-2 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-900">
+                                        <i class="fa-solid fa-bookmark text-upgreen"></i>
+                                        <span>{{ article.sidebar_title }}</span>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
+                                        {{ article.sidebar_content|safe|linebreaks }}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+ 
+         <!-- DYNAMIC MODULAR QUOTE CALLOUT (POSITIONED AFTER STORIES) -->
+         {% for comp in components %}
+             {% if comp.component_type == 'QUOTE_CALLOUT' %}
+             <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10">
+                 <div class="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200/90 shadow-sm text-center space-y-4">
+                     <div class="w-10 h-10 rounded-full bg-emerald-50 text-upgreen flex items-center justify-center mx-auto text-base">
+                         <i class="fa-solid fa-quote-left"></i>
+                     </div>
+                     <blockquote class="text-lg sm:text-2xl font-medium text-slate-800 leading-relaxed max-w-4xl mx-auto">
+                         “{{ comp.content }}”
+                     </blockquote>
+                     <cite class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-emerald-800 block">
+                         {{ comp.meta_info }}
+                     </cite>
+                 </div>
+             </div>
+             {% endif %}
+         {% endfor %}
+
+        <!-- ============================================================ -->
+        <!-- SECTION 3: TRAINING SCHEDULE ARCHIVE (#schedule)             -->
+        <!-- ============================================================ -->
+        <section id="schedule" class="bg-slate-50/70 border-y border-slate-200 py-16 px-4 sm:px-8"
+                 x-data="{
+                     activeTab: '1.0',
+                     modalOpen: false,
+                     modalData: {
+                         title: '',
+                         program: '',
+                         dates: '',
+                         venue: '',
+                         pax: '',
+                         badge: '',
+                         image: '',
+                         resource_persons: '',
+                         caption: ''
+                     },
+                     openModal(card) {
+                         this.modalData = card;
+                         this.modalOpen = true;
+                         document.body.style.overflow = 'hidden';
+                     },
+                     closeModal() {
+                         this.modalOpen = false;
+                         document.body.style.overflow = '';
+                     }
+                 }"
+                 @keydown.escape.window="closeModal()">
+            <div class="max-w-7xl mx-auto space-y-8">
+                <!-- Section Header -->
+                <div class="border-b border-slate-200 pb-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-upgreen text-xs font-bold uppercase tracking-wider mb-2 border border-emerald-200/60">
+                        <i class="bi bi-calendar3"></i> Timeline & Training Milestones
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Training Schedules & Batches</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">Explore visual milestone cards for each campus batch run across LINANG 1.0, 1.1, and 2.0. Click any card to view complete photo documentation, dates, venue, and detailed narrative recap.</p>
+                </div>
+
+                <!-- ============================================================ -->
+                <!-- SUB-SECTION 1: LINANG 1.0 FOUNDATIONAL RUNS                   -->
+                <!-- ============================================================ -->
+                <div class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-emerald-100 text-upgreen font-black text-xs flex items-center justify-center shrink-0">
+                                1.0
+                            </span>
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                                    LINANG 1.0
+                                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-upgreen border border-emerald-200/60">Foundational Program</span>
+                                </h3>
+                                <p class="text-xs text-slate-500">Foundational training sessions conducted by the master resource speakers across constituent universities.</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">
+                            {{ runs_1_0|length }} Batches
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {% for r in runs_1_0 %}
+                        <div @click="openModal({
+                                 title: '{{ r.batch_run_code|escapejs }}',
+                                 program: '{{ r.program_type|escapejs }}',
+                                 dates: '{{ r.training_dates|escapejs }}',
+                                 venue: '{{ r.venue|default:"Constituent University Campus"|escapejs }}',
+                                 pax: '{{ r.actual_participants }} Pax',
+                                 badge: '{{ r.card_badge|escapejs }}',
+                                 image: '{% if r.is_uploaded %}{{ r.card_image }}{% else %}{% static r.card_image %}{% endif %}',
+                                 resource_persons: '{{ r.resource_persons|default:"UP OVPA Training Core Team"|escapejs }}',
+                                 caption: '{{ r.card_caption|escapejs }}'
+                             })"
+                             class="group bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-emerald-500/50 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col hover:-translate-y-1">
+                            <!-- Card Image Banner -->
+                            <div class="relative h-52 bg-slate-900 overflow-hidden">
+                                <img src="{% if r.is_uploaded %}{{ r.card_image }}{% else %}{% static r.card_image %}{% endif %}"
+                                     alt="{{ r.batch_run_code }}"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-95">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                                <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                                    <span class="bg-white/95 backdrop-blur-xs text-upgreen font-bold text-[11px] px-2.5 py-0.5 rounded-full shadow-xs">
+                                        {{ r.card_badge }}
+                                    </span>
+                                </div>
+                                <div class="absolute top-3 right-3">
+                                    <span class="bg-black/60 backdrop-blur-xs text-white text-[11px] font-semibold px-2 py-0.5 rounded-full border border-white/20">
+                                        {{ r.actual_participants }} Pax
+                                    </span>
+                                </div>
+                                <div class="absolute bottom-3 left-3 right-3 text-white">
+                                    <span class="text-[10px] uppercase font-bold tracking-wider text-emerald-300">{{ r.program_type }}</span>
+                                    <h3 class="text-base font-extrabold leading-snug drop-shadow-sm group-hover:text-emerald-200 transition-colors">{{ r.batch_run_code }}</h3>
+                                </div>
+                            </div>
+
+                            <!-- Card Body -->
+                            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                                <div class="space-y-2 text-xs">
+                                    <div class="flex items-start gap-2 text-slate-700">
+                                        <i class="bi bi-calendar-event text-upgreen text-sm shrink-0 mt-0.5"></i>
+                                        <span class="font-medium">{{ r.training_dates }}</span>
+                                    </div>
+                                    <div class="flex items-start gap-2 text-slate-500">
+                                        <i class="bi bi-geo-alt text-slate-400 text-sm shrink-0 mt-0.5"></i>
+                                        <span class="truncate">{{ r.venue|default:"Official University Venue" }}</span>
+                                    </div>
+                                    <p class="text-slate-600 line-clamp-3 text-[11px] leading-relaxed pt-1 border-t border-slate-100">
+                                        {{ r.card_caption }}
+                                    </p>
+                                </div>
+
+                                <div class="pt-2 flex items-center justify-between border-t border-slate-100">
+                                    <span class="text-[11px] font-semibold text-slate-400 group-hover:text-upgreen transition-colors">View Photo & Details</span>
+                                    <span class="w-7 h-7 rounded-full bg-emerald-50 text-upgreen group-hover:bg-upgreen group-hover:text-white transition-all flex items-center justify-center text-xs shadow-xs">
+                                        <i class="bi bi-arrow-up-right"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- ============================================================ -->
+                <!-- SUB-SECTION 2: LINANG 1.1 CASCADING RUNS                      -->
+                <!-- ============================================================ -->
+                <div class="space-y-4 pt-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-blue-100 text-blue-900 font-black text-xs flex items-center justify-center shrink-0">
+                                1.1
+                            </span>
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                                    LINANG 1.1
+                                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200/60">Cascading Program</span>
+                                </h3>
+                                <p class="text-xs text-slate-500">Wider rollouts facilitated across regional campuses and units by certified local trainers.</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">
+                            {{ runs_1_1|length }} Batches
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {% for r in runs_1_1 %}
+                        <div @click="openModal({
+                                 title: '{{ r.batch_run_code|escapejs }}',
+                                 program: '{{ r.program_type|escapejs }}',
+                                 dates: '{{ r.training_dates|escapejs }}',
+                                 venue: '{{ r.venue|default:"Constituent University Campus"|escapejs }}',
+                                 pax: '{{ r.actual_participants }} Pax',
+                                 badge: '{{ r.card_badge|escapejs }}',
+                                 image: '{% if r.is_uploaded %}{{ r.card_image }}{% else %}{% static r.card_image %}{% endif %}',
+                                 resource_persons: '{{ r.resource_persons|default:"Regional Certified Facilitators"|escapejs }}',
+                                 caption: '{{ r.card_caption|escapejs }}'
+                             })"
+                             class="group bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-emerald-500/50 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col hover:-translate-y-1">
+                            <!-- Card Image Banner -->
+                            <div class="relative h-52 bg-slate-900 overflow-hidden">
+                                <img src="{% if r.is_uploaded %}{{ r.card_image }}{% else %}{% static r.card_image %}{% endif %}"
+                                     alt="{{ r.batch_run_code }}"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-95">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                                <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                                    <span class="bg-white/95 backdrop-blur-xs text-upgreen font-bold text-[11px] px-2.5 py-0.5 rounded-full shadow-xs">
+                                        {{ r.card_badge }}
+                                    </span>
+                                </div>
+                                <div class="absolute top-3 right-3">
+                                    <span class="bg-black/60 backdrop-blur-xs text-white text-[11px] font-semibold px-2 py-0.5 rounded-full border border-white/20">
+                                        {{ r.actual_participants }} Pax
+                                    </span>
+                                </div>
+                                <div class="absolute bottom-3 left-3 right-3 text-white">
+                                    <span class="text-[10px] uppercase font-bold tracking-wider text-emerald-300">{{ r.program_type }}</span>
+                                    <h3 class="text-base font-extrabold leading-snug drop-shadow-sm group-hover:text-emerald-200 transition-colors">{{ r.batch_run_code }}</h3>
+                                </div>
+                            </div>
+
+                            <!-- Card Body -->
+                            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                                <div class="space-y-2 text-xs">
+                                    <div class="flex items-start gap-2 text-slate-700">
+                                        <i class="bi bi-calendar-event text-upgreen text-sm shrink-0 mt-0.5"></i>
+                                        <span class="font-medium">{{ r.training_dates }}</span>
+                                    </div>
+                                    <div class="flex items-start gap-2 text-slate-500">
+                                        <i class="bi bi-geo-alt text-slate-400 text-sm shrink-0 mt-0.5"></i>
+                                        <span class="truncate">{{ r.venue|default:"Official University Venue" }}</span>
+                                    </div>
+                                    <p class="text-slate-600 line-clamp-3 text-[11px] leading-relaxed pt-1 border-t border-slate-100">
+                                        {{ r.card_caption }}
+                                    </p>
+                                </div>
+
+                                <div class="pt-2 flex items-center justify-between border-t border-slate-100">
+                                    <span class="text-[11px] font-semibold text-slate-400 group-hover:text-upgreen transition-colors">View Photo & Details</span>
+                                    <span class="w-7 h-7 rounded-full bg-emerald-50 text-upgreen group-hover:bg-upgreen group-hover:text-white transition-all flex items-center justify-center text-xs shadow-xs">
+                                        <i class="bi bi-arrow-up-right"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- ============================================================ -->
+                <!-- SUB-SECTION 3: LINANG 2.0 TRAINERS CERTIFICATION              -->
+                <!-- ============================================================ -->
+                <div class="space-y-4 pt-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-900 font-black text-xs flex items-center justify-center shrink-0">
+                                2.0
+                            </span>
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                                    LINANG 2.0
+                                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/60">Trainers' Certification Program</span>
+                                </h3>
+                                <p class="text-xs text-slate-500">Intensive Training of Trainers (TOT) certifying personnel to conduct subsequent LINANG 1.0 runs.</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">
+                            {{ runs_2_0|length }} Batches
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {% for r in runs_2_0 %}
+                        <div @click="openModal({
+                                 title: '{{ r.batch_run_code|escapejs }}',
+                                 program: '{{ r.program_type|escapejs }}',
+                                 dates: '{{ r.training_dates|escapejs }}',
+                                 venue: '{{ r.venue|default:"UP ISSI Diliman"|escapejs }}',
+                                 pax: '{{ r.actual_participants }} Pax',
+                                 badge: '{{ r.card_badge|escapejs }}',
+                                 image: '{% if r.is_uploaded %}{{ r.card_image }}{% else %}{% static r.card_image %}{% endif %}',
+                                 resource_persons: '{{ r.resource_persons|default:"UP OVPA Training Core Team"|escapejs }}',
+                                 caption: '{{ r.card_caption|escapejs }}'
+                             })"
+                             class="group bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-emerald-500/50 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col hover:-translate-y-1">
+                            <!-- Card Image Banner -->
+                            <div class="relative h-60 bg-slate-900 overflow-hidden">
+                                <img src="{% if r.is_uploaded %}{{ r.card_image }}{% else %}{% static r.card_image %}{% endif %}"
+                                     alt="{{ r.batch_run_code }}"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-95">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                                <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                                    <span class="bg-white/95 backdrop-blur-xs text-upgreen font-bold text-[11px] px-2.5 py-0.5 rounded-full shadow-xs">
+                                        {{ r.card_badge }}
+                                    </span>
+                                </div>
+                                <div class="absolute top-3 right-3">
+                                    <span class="bg-black/60 backdrop-blur-xs text-white text-[11px] font-semibold px-2 py-0.5 rounded-full border border-white/20">
+                                        {{ r.actual_participants }} Certified Trainers
+                                    </span>
+                                </div>
+                                <div class="absolute bottom-3 left-3 right-3 text-white">
+                                    <span class="text-[10px] uppercase font-bold tracking-wider text-emerald-300">{{ r.program_type }}</span>
+                                    <h3 class="text-lg font-extrabold leading-snug drop-shadow-sm group-hover:text-emerald-200 transition-colors">{{ r.batch_run_code }}</h3>
+                                </div>
+                            </div>
+
+                            <!-- Card Body -->
+                            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                                <div class="space-y-2 text-xs">
+                                    <div class="flex items-start gap-2 text-slate-700">
+                                        <i class="bi bi-calendar-event text-upgreen text-sm shrink-0 mt-0.5"></i>
+                                        <span class="font-medium">{{ r.training_dates }}</span>
+                                    </div>
+                                    <div class="flex items-start gap-2 text-slate-500">
+                                        <i class="bi bi-geo-alt text-slate-400 text-sm shrink-0 mt-0.5"></i>
+                                        <span>{{ r.venue }}</span>
+                                    </div>
+                                    <p class="text-slate-600 line-clamp-3 text-[11px] leading-relaxed pt-1 border-t border-slate-100">
+                                        {{ r.card_caption }}
+                                    </p>
+                                </div>
+
+                                <div class="pt-2 flex items-center justify-between border-t border-slate-100">
+                                    <span class="text-[11px] font-semibold text-slate-400 group-hover:text-upgreen transition-colors">View Certification Details & Full Story</span>
+                                    <span class="w-7 h-7 rounded-full bg-emerald-50 text-upgreen group-hover:bg-upgreen group-hover:text-white transition-all flex items-center justify-center text-xs shadow-xs">
+                                        <i class="bi bi-arrow-up-right"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- ================= POP-UP DETAIL MODAL ================= -->
+                <div x-show="modalOpen"
+                     style="display: none;"
+                     class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+                     x-transition:enter="transition ease-out duration-200"
+                     x-transition:enter-start="opacity-0"
+                     x-transition:enter-end="opacity-100"
+                     x-transition:leave="transition ease-in duration-150"
+                     x-transition:leave-start="opacity-100"
+                     x-transition:leave-end="opacity-0">
+
+                    <!-- Backdrop -->
+                    <div class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity"
+                         @click="closeModal()"></div>
+
+                    <!-- Modal Content Card -->
+                    <div class="relative bg-white rounded-3xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200 z-10 my-8 flex flex-col max-h-[90vh]"
+                         x-transition:enter="transition ease-out duration-200"
+                         x-transition:enter-start="opacity-0 scale-95"
+                         x-transition:enter-end="opacity-100 scale-100"
+                         x-transition:leave="transition ease-in duration-150"
+                         x-transition:leave-start="opacity-100 scale-100"
+                         x-transition:leave-end="opacity-0 scale-95"
+                         @click.outside="closeModal()">
+
+                        <!-- Modal Header & Banner Image -->
+                        <div class="relative bg-slate-900 shrink-0 max-h-72 overflow-hidden">
+                            <img :src="modalData.image"
+                                 :alt="modalData.title"
+                                 class="w-full h-full max-h-72 object-contain bg-slate-950">
+                            
+                            <!-- Close Button -->
+                            <button type="button"
+                                    @click="closeModal()"
+                                    class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center transition border border-white/20 shadow-md">
+                                <i class="bi bi-x-lg text-sm"></i>
+                            </button>
+
+                            <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between">
+                                <span class="bg-white/95 backdrop-blur-xs text-upgreen font-bold text-xs px-3 py-1 rounded-full shadow-xs"
+                                      x-text="modalData.badge"></span>
+                                <span class="bg-black/70 backdrop-blur-xs text-white font-semibold text-xs px-3 py-1 rounded-full border border-white/20"
+                                      x-text="modalData.pax"></span>
+                            </div>
+                        </div>
+
+                        <!-- Scrollable Detail Body -->
+                        <div class="p-6 sm:p-8 overflow-y-auto space-y-6">
+                            <div>
+                                <span class="text-xs uppercase font-extrabold tracking-wider text-upgreen" x-text="modalData.program"></span>
+                                <h3 class="text-2xl font-extrabold text-slate-900 mt-1" x-text="modalData.title"></h3>
+                            </div>
+
+                            <!-- Meta Facts Grid -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200/80 text-xs">
+                                <div class="flex items-start gap-2.5">
+                                    <i class="bi bi-calendar-event text-upgreen text-base mt-0.5 shrink-0"></i>
+                                    <div>
+                                        <p class="font-bold text-slate-500 uppercase text-[10px]">Training Dates</p>
+                                        <p class="font-semibold text-slate-800" x-text="modalData.dates"></p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-2.5">
+                                    <i class="bi bi-geo-alt text-upgreen text-base mt-0.5 shrink-0"></i>
+                                    <div>
+                                        <p class="font-bold text-slate-500 uppercase text-[10px]">Venue</p>
+                                        <p class="font-semibold text-slate-800" x-text="modalData.venue"></p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-2.5 sm:col-span-2 pt-2 border-t border-slate-200/60">
+                                    <i class="bi bi-people text-upgreen text-base mt-0.5 shrink-0"></i>
+                                    <div>
+                                        <p class="font-bold text-slate-500 uppercase text-[10px]">Resource Speakers / Facilitators</p>
+                                        <p class="font-semibold text-slate-800" x-text="modalData.resource_persons"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Full Unsummarized Caption Write-up -->
+                            <div class="space-y-2">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                                    <i class="bi bi-file-earmark-text text-upgreen"></i>
+                                    Detailed Run Documentation & Recap
+                                </h4>
+                                <div class="p-4 sm:p-5 bg-white rounded-2xl border border-slate-200 text-slate-700 text-sm leading-relaxed whitespace-pre-line shadow-xs font-normal"
+                                     x-text="modalData.caption">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Footer -->
+                        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
+                            <span class="text-xs text-slate-500">Official UP LINANG Program Record</span>
+                            <button type="button"
+                                    @click="closeModal()"
+                                    class="px-5 py-2 rounded-xl bg-upgreen hover:bg-[#013218] text-white text-xs font-bold transition shadow-xs">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- SECTION 4: CURRICULUM ARCHITECTURE (#curriculum)             -->
+        <!-- ============================================================ -->
+        <section id="curriculum" class="max-w-7xl mx-auto px-4 sm:px-8 py-16 space-y-10">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-slate-200 pb-5 gap-2">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Pedagogical Framework</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Core Training Modules</h2>
+                </div>
+                <p class="text-xs text-slate-500 max-w-xs">Three pillars designed for continuous public service enhancement.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- ROSES Card -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:shadow-md transition space-y-4">
+                    <div class="w-10 h-10 rounded-xl bg-red-50 text-upmaroon flex items-center justify-center font-bold text-sm">
+                        01
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-upmaroon">Serye 1</span>
+                        <h3 class="text-xl font-bold text-slate-900 mt-0.5">ROSES</h3>
+                        <p class="text-xs text-slate-500 font-medium">Relationship Operations and Sensitivity Enhancement</p>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Spearheaded by Prof. Richard S. Javier. Focuses on interpersonal communication, emotional self-awareness, positive reinforcement strokes, and dismantling institutional barriers.
+                    </p>
+                </div>
+
+                <!-- WAVES Card -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:shadow-md transition space-y-4">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-upgreen flex items-center justify-center font-bold text-sm">
+                        02
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-upgreen">Serye 2</span>
+                        <h3 class="text-xl font-bold text-slate-900 mt-0.5">WAVES</h3>
+                        <p class="text-xs text-slate-500 font-medium">Work Attitude and Value Enhancement Seminar</p>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Led by Dr. Tiffany Adelaine G. Tan. Explores foundational belief systems and deepens commitment to public stewardship, upholding <em>"honor before excellence"</em> in every transaction.
+                    </p>
+                </div>
+
+                <!-- CSW Card -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:shadow-md transition space-y-4">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-sm">
+                        03
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Serye 3</span>
+                        <h3 class="text-xl font-bold text-slate-900 mt-0.5">CSW</h3>
+                        <p class="text-xs text-slate-500 font-medium">Completed Staff Work in Public Governance</p>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Headed by Mr. Pepito T. Dizon. Trains administrative officers in evidence-based problem solving, rigorous scenario evaluation, and executive-ready staff work.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- SECTION 5: DOWNLOADS & RESOURCES (#resources)                -->
+        <!-- ============================================================ -->
+        <section id="resources" class="bg-white border-t border-slate-200 py-16 px-4 sm:px-8">
+            <div class="max-w-7xl mx-auto space-y-12">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-slate-200 pb-5 gap-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Repository</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Resources & Modules</h2>
+                    </div>
+                    <p class="text-xs text-slate-500 max-w-xs">Download official references, training templates, and syllabi.</p>
+                </div>
+
+                <!-- Training Management Procedure (Standard Operating Procedure for CUs) -->
+                <div class="bg-gradient-to-br from-emerald-50/70 via-slate-50/60 to-white rounded-3xl p-6 sm:p-10 border border-emerald-200/80 shadow-xs space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-emerald-200/60 pb-5">
+                        <div class="space-y-1">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-upgreen">
+                                <i class="fa-solid fa-clipboard-check"></i> Standard Operating Procedure
+                            </span>
+                            <h3 class="text-xl sm:text-2xl font-bold text-slate-900">Training Management Procedure</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">The 4-stage operational protocol for Constituent Universities (CUs) conducting LINANG batches.</p>
+                        </div>
+                        <a href="{% url 'dashboard' %}" class="self-start md:self-auto bg-upgreen hover:bg-[#013218] text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Open CU Management Hub
+                        </a>
+                    </div>
+
+                    <!-- 4-Step Procedure Flow -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Step 1 -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3 relative">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-upgreen font-black text-xs flex items-center justify-center">
+                                01
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900">Coordination & Call</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                CU HRDO submits intent and batch schedule proposal to UP OVPA / System HRDO for calendar alignment and resource speaker allocation.
+                            </p>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3 relative">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-upgreen font-black text-xs flex items-center justify-center">
+                                02
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900">Participant Profiling</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Registration of ~35–45 employees per batch across administrative, REPS, and leadership positions with pre-training surveys.
+                            </p>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3 relative">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-upgreen font-black text-xs flex items-center justify-center">
+                                03
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900">Module Execution</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Delivery of the 3 integrated tracks (ROSES, WAVES, CSW) by certified regional trainers with real-time attendance and exercise monitoring.
+                            </p>
+                        </div>
+
+                        <!-- Step 4 -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3 relative">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-upgreen font-black text-xs flex items-center justify-center">
+                                04
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900">Evaluation & Sync</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Administration of post-tests, efficiency/satisfaction metrics, takeaways synthesis, and database sync to the LINANG Monitoring System.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {% for res in resources %}
+                    <div class="bg-slate-50/60 rounded-xl p-5 border border-slate-200 flex justify-between items-center hover:bg-white hover:border-slate-300 transition">
+                        <div class="space-y-1 pr-4">
+                            <span class="text-[10px] uppercase font-bold text-slate-500 bg-slate-200/80 px-2 py-0.5 rounded">{{ res.category }}</span>
+                            <h4 class="text-sm font-bold text-slate-900">{{ res.title }}</h4>
+                            <p class="text-xs text-slate-500">{{ res.description|truncatewords:14 }}</p>
+                        </div>
+                        {% if res.external_link %}
+                        <a href="{{ res.external_link }}" target="_blank" class="shrink-0 bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-download text-[11px]"></i>
+                            <span>Get</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <div class="col-span-2 text-center py-8 text-slate-400 text-xs italic">
+                        Resource files and templates can be published via the Superuser CMS.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- SECTION 6: CONTACT & FOOTER (#contact)                       -->
+        <!-- ============================================================ -->
+        <footer id="contact" class="bg-slate-900 text-slate-400 py-16 px-4 sm:px-8 text-xs">
+            <div class="max-w-7xl mx-auto space-y-10">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 pb-10 border-b border-slate-800">
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-white font-bold text-sm">
+                            <span class="w-6 h-6 rounded bg-upmaroon text-upgold flex items-center justify-center text-xs">UP</span>
+                            <span>LINANG Program</span>
+                        </div>
+                        <p class="text-slate-400 leading-relaxed text-xs">
+                            Office of the Vice President for Administration (OVPA), University of the Philippines System Administration.
+                        </p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <span class="text-white font-semibold uppercase text-[11px] tracking-wider block">Contact Information</span>
+                        <p class="text-slate-400">{{ setting.contact_phone|default:"(02) 8981-8500 local 2528" }}</p>
+                        <p class="text-slate-400">{{ setting.contact_email|default:"ovpa@up.edu.ph" }}</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <span class="text-white font-semibold uppercase text-[11px] tracking-wider block">Control Center & CMS</span>
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2.5">
+                            <a href="{% url 'dashboard' %}" class="bg-white hover:bg-slate-100 text-slate-800 font-semibold px-4 py-2.5 rounded-xl border border-slate-200 transition text-xs inline-flex items-center gap-2 shadow-xs">
+                                <i class="fa-solid fa-chart-pie text-upgreen text-sm"></i>
+                                <span>Admin Dashboard</span>
+                            </a>
+                            {% if user.is_authenticated and user.is_superuser %}
+                            <a href="{% url 'cms_dashboard' %}" class="bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold px-4 py-2.5 rounded-xl border border-slate-700 transition text-xs inline-flex items-center gap-2">
+                                <i class="fa-solid fa-pen-to-square text-amber-400"></i>
+                                <span>Edit Content</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-between items-center text-slate-500 gap-2">
+                    <p>© 2024–2026 University of the Philippines. All rights reserved.</p>
+                    <p>LINANG Administrative System • Modern One-Pager</p>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+</div>
+{% endblock %}

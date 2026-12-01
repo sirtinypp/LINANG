@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ announcement.title }} - UP LINANG{% endblock %}
+
+{% block content %}
+<div class="bg-slate-100/60 min-h-screen py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="bg-white rounded-2xl p-8 border border-slate-200 shadow-xs space-y-6">
+            <div>
+                <a href="{% url 'portal_announcements' %}" class="text-xs font-bold text-upmaroon hover:underline flex items-center mb-3">
+                    <i class="fa-solid fa-arrow-left mr-1.5"></i> Back to Updates
+                </a>
+                <div class="flex items-center space-x-2 text-xs mb-2">
+                    <span class="bg-upmaroon/10 text-upmaroon font-bold px-2 py-0.5 rounded-md">{{ announcement.category }}</span>
+                    <span class="text-slate-400">•</span>
+                    <span class="text-slate-500">{{ announcement.published_date|date:"F d, Y" }}</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold font-serif-up text-slate-900 leading-snug">{{ announcement.title }}</h1>
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 text-sm font-medium text-slate-700 italic">
+                {{ announcement.summary }}
+            </div>
+
+            <div class="prose max-w-none text-slate-700 text-sm leading-relaxed">
+                {{ announcement.content|linebreaks }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

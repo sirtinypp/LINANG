@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Programs & Training Modules - UP LINANG{% endblock %}
+
+{% block content %}
+<div class="bg-slate-100/60 min-h-screen py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-10">
+
+        <div class="text-center max-w-3xl mx-auto">
+            <span class="text-xs font-bold uppercase tracking-widest text-upmaroon">Curriculum & Cascading</span>
+            <h1 class="text-3xl font-extrabold text-slate-900 font-serif-up mt-1">LINANG Training Programs</h1>
+            <p class="text-slate-600 text-sm mt-2">Comprehensive leadership and administrative skills development across three strategic phases.</p>
+        </div>
+
+        <!-- LINANG 1.0 Section -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs">
+            <div class="flex items-center space-x-3 mb-4">
+                <span class="w-10 h-10 rounded-xl bg-upmaroon text-white font-bold text-base flex items-center justify-center">1.0</span>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 font-serif-up">LINANG 1.0 (Original Program)</h2>
+                    <p class="text-xs text-slate-500">Core foundational series conducted by UP OVPA across Constituent Universities</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block">Completed Batches</span>
+                    <span class="text-2xl font-bold text-slate-900 font-serif-up">8 Campuses</span>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block">Total Grads</span>
+                    <span class="text-2xl font-bold text-slate-900 font-serif-up">494 Participants</span>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block">Average Rating</span>
+                    <span class="text-2xl font-bold text-emerald-700 font-serif-up">4.93 / 5.0</span>
+                </div>
+            </div>
+
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Rollout Timeline & Venues</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-slate-500 font-bold">
+                        <tr>
+                            <th class="py-2.5 px-4">Campus</th>
+                            <th class="py-2.5 px-4">Dates</th>
+                            <th class="py-2.5 px-4">Venue</th>
+                            <th class="py-2.5 px-4">Graduates</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for r in runs_1_0 %}
+                        <tr>
+                            <td class="py-2.5 px-4 font-bold text-slate-900">{{ r.batch_run_code }}</td>
+                            <td class="py-2.5 px-4 text-slate-600">{{ r.training_dates }}</td>
+                            <td class="py-2.5 px-4 text-slate-600">{{ r.venue|default:"-" }}</td>
+                            <td class="py-2.5 px-4 font-bold text-slate-900">{{ r.actual_participants }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- LINANG 1.1 Cascading Section -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs">
+            <div class="flex items-center space-x-3 mb-4">
+                <span class="w-10 h-10 rounded-xl bg-upgreen text-white font-bold text-base flex items-center justify-center">1.1</span>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 font-serif-up">LINANG 1.1 (Cascading Batches)</h2>
+                    <p class="text-xs text-slate-500">Decentralized regional training series implemented locally per campus</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block">Completed Batches</span>
+                    <span class="text-2xl font-bold text-slate-900 font-serif-up">19 Batches</span>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block">Trained UP Staff</span>
+                    <span class="text-2xl font-bold text-slate-900 font-serif-up">858 Personnel</span>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block">Average Rating</span>
+                    <span class="text-2xl font-bold text-emerald-700 font-serif-up">4.91 / 5.0</span>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto max-h-96">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-slate-500 font-bold sticky top-0">
+                        <tr>
+                            <th class="py-2.5 px-4">Batch / Code</th>
+                            <th class="py-2.5 px-4">Dates</th>
+                            <th class="py-2.5 px-4">Trainers / Facilitators</th>
+                            <th class="py-2.5 px-4">Participants</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for r in runs_1_1 %}
+                        <tr>
+                            <td class="py-2.5 px-4 font-bold text-slate-900">{{ r.batch_run_code }}</td>
+                            <td class="py-2.5 px-4 text-slate-600">{{ r.training_dates }}</td>
+                            <td class="py-2.5 px-4 text-slate-600 max-w-xs truncate">{{ r.resource_persons|default:"-" }}</td>
+                            <td class="py-2.5 px-4 font-bold text-slate-900">{{ r.actual_participants }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

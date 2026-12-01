@@ -1,0 +1,412 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}People & Capacity Registry - UP LINANG Control Center{% endblock %}
+
+{% block content %}
+<div class="bg-slate-100/60 min-h-screen py-8"
+     x-data="{
+         detailModalOpen: false,
+         selectedParticipant: null,
+         inspect(p) {
+             this.selectedParticipant = p;
+             this.detailModalOpen = true;
+         },
+         closeModal() {
+             this.detailModalOpen = false;
+         }
+     }"
+     @keydown.escape.window="closeModal()">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6">
+
+        <!-- Top Breadcrumbs & Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1">
+                    <a href="{% url 'dashboard' %}" class="hover:text-upgreen font-medium flex items-center gap-1">
+                        <i class="fa-solid fa-arrow-left"></i> Dashboard
+                    </a>
+                    <span>/</span>
+                    <span class="text-slate-800 font-bold">Hub 2: People & Capacity Registry</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-serif-up flex items-center gap-3">
+                    People & Capacity Registry
+                    <span class="text-xs font-sans font-bold bg-blue-50 text-blue-700 border border-blue-200/80 px-2.5 py-1 rounded-full">
+                        {{ total_registered }} Personnel Enrolled
+                    </span>
+                </h1>
+                <p class="text-xs text-slate-500 mt-1">
+                    {% if is_super %}
+                        System-wide database of participants, graduates, and certified trainers across all campuses (replaces Excel's <em>Completers</em> & <em>CU Registration</em> sheets).
+                    {% else %}
+                        Viewing personnel records restricted to <strong class="text-slate-800">{{ user_cu.name }} ({{ user_cu.code }})</strong>.
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Header Actions -->
+            <div class="flex items-center gap-2">
+                <a href="{% url 'monitoring_runs_list' %}"
+                   class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-layer-group text-slate-400"></i> View Hub 1 Batches
+                </a>
+                <a href="{% url 'monitoring_participant_create' %}"
+                   class="bg-upgreen hover:bg-[#013218] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-plus"></i> Register New Participant
+                </a>
+            </div>
+        </div>
+
+        <!-- Metric KPI Cards Strip (Replaces Excel Participant Counts) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Enrolled</span>
+                    <p class="text-2xl font-black text-slate-900 mt-1">{{ total_registered }}</p>
+                    <span class="text-[10px] text-slate-500 font-medium">Across all CUs</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-address-book"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Official Graduates</span>
+                    <p class="text-2xl font-black text-slate-900 mt-1">{{ total_graduates }}</p>
+                    <span class="text-[10px] text-emerald-600 font-semibold">100% Curriculum Completed</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-upgreen flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Certified Trainers (L2.0)</span>
+                    <p class="text-2xl font-black text-slate-900 mt-1">{{ total_trainers }}</p>
+                    <span class="text-[10px] text-purple-600 font-semibold">TOT Certified Pool</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Certificates Issued</span>
+                    <p class="text-2xl font-black text-slate-900 mt-1">{{ total_cert_issued }}</p>
+                    <span class="text-[10px] text-blue-600 font-semibold">Verified UP OVPA</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-certificate"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs & Search Controls -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <!-- Top Row: Operational Tabs -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold">
+                    <a href="?tab=ALL{% if selected_cu_id %}&cu={{ selected_cu_id }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}"
+                       class="px-3.5 py-1.5 rounded-lg transition {% if filter_tab == 'ALL' %}bg-upgreen text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                        All Personnel ({{ total_registered }})
+                    </a>
+                    <a href="?tab=COMPLETED{% if selected_cu_id %}&cu={{ selected_cu_id }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}"
+                       class="px-3.5 py-1.5 rounded-lg transition {% if filter_tab == 'COMPLETED' %}bg-upgreen text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                        <i class="fa-solid fa-circle-check text-[10px] mr-1"></i> Completers ({{ total_graduates }})
+                    </a>
+                    <a href="?tab=TRAINERS{% if selected_cu_id %}&cu={{ selected_cu_id }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}"
+                       class="px-3.5 py-1.5 rounded-lg transition {% if filter_tab == 'TRAINERS' %}bg-upgreen text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                        <i class="fa-solid fa-award text-[10px] mr-1"></i> LINANG 2.0 Trainers ({{ total_trainers }})
+                    </a>
+                    <a href="?tab=IN_PROGRESS{% if selected_cu_id %}&cu={{ selected_cu_id }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}"
+                       class="px-3.5 py-1.5 rounded-lg transition {% if filter_tab == 'IN_PROGRESS' %}bg-upgreen text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                        In Progress
+                    </a>
+                </div>
+
+                {% if filter_tab == 'TRAINERS' %}
+                <!-- Special Trainer Track Sub-filter -->
+                <div class="flex items-center gap-1.5 text-xs">
+                    <span class="text-slate-400 font-bold uppercase text-[10px]">Track:</span>
+                    <a href="?tab=TRAINERS" class="px-2.5 py-1 rounded-md {% if not track_filter %}bg-purple-100 text-purple-800 font-bold{% else %}text-slate-600 hover:bg-slate-100{% endif %}">All Tracks</a>
+                    <a href="?tab=TRAINERS&track=ROSES" class="px-2.5 py-1 rounded-md {% if track_filter == 'ROSES' %}bg-purple-600 text-white font-bold{% else %}text-slate-600 hover:bg-slate-100{% endif %}">ROSES</a>
+                    <a href="?tab=TRAINERS&track=WAVES" class="px-2.5 py-1 rounded-md {% if track_filter == 'WAVES' %}bg-purple-600 text-white font-bold{% else %}text-slate-600 hover:bg-slate-100{% endif %}">WAVES</a>
+                    <a href="?tab=TRAINERS&track=CSW" class="px-2.5 py-1 rounded-md {% if track_filter == 'CSW' %}bg-purple-600 text-white font-bold{% else %}text-slate-600 hover:bg-slate-100{% endif %}">CSW</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Bottom Row: Search & Campus Filter -->
+            <form method="get" class="flex flex-wrap items-center gap-2.5">
+                <input type="hidden" name="tab" value="{{ filter_tab }}">
+                {% if track_filter %}<input type="hidden" name="track" value="{{ track_filter }}">{% endif %}
+
+                <div class="relative flex-1 sm:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                    <input type="text" name="q" value="{{ search_q|default:'' }}"
+                           placeholder="Search by full name, email, office, or position..."
+                           class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-hidden focus:border-upgreen">
+                </div>
+
+                {% if is_super %}
+                <select name="cu" class="px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-700 font-medium focus:outline-hidden focus:border-upgreen">
+                    <option value="">All Campuses (10 CUs)</option>
+                    {% for c in cus %}
+                    <option value="{{ c.id }}" {% if selected_cu_id == c.id %}selected{% endif %}>{{ c.code }} - {{ c.short_name|default:c.name }}</option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+
+                <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow-xs">
+                    Search Registry
+                </button>
+
+                {% if search_q or selected_cu_id %}
+                <a href="?tab={{ filter_tab }}" class="text-xs text-slate-500 hover:text-slate-800 font-semibold px-2 py-1">
+                    Clear
+                </a>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Participants Registry Data Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider font-bold text-[11px] border-b border-slate-200">
+                        <tr>
+                            <th class="py-3.5 px-5">Participant Full Name</th>
+                            <th class="py-3.5 px-4">Campus / CU</th>
+                            <th class="py-3.5 px-4">Office / Unit</th>
+                            <th class="py-3.5 px-4">Position / Type</th>
+                            <th class="py-3.5 px-4">Batch Assignment</th>
+                            <th class="py-3.5 px-4 text-center">Pre → Post Score</th>
+                            <th class="py-3.5 px-4 text-center">Status</th>
+                            <th class="py-3.5 px-5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700 font-medium">
+                        {% for p in participants %}
+                        <tr class="hover:bg-slate-50/80 transition cursor-pointer group"
+                            @click="inspect({
+                                id: {{ p.id }},
+                                name: '{{ p.full_name|escapejs }}',
+                                email: '{{ p.email|default:"No email recorded"|escapejs }}',
+                                cu: '{{ p.cu.code|escapejs }}',
+                                cu_name: '{{ p.cu.name|escapejs }}',
+                                office: '{{ p.office_unit|default:"-"|escapejs }}',
+                                position: '{{ p.position|default:"-"|escapejs }}',
+                                pos_type: '{{ p.position_type|default:"-"|escapejs }}',
+                                emp_status: '{{ p.employment_status|default:"-"|escapejs }}',
+                                salary_grade: '{{ p.salary_grade|default:"-"|escapejs }}',
+                                service_years: '{{ p.length_of_service|default:"-"|escapejs }}',
+                                education: '{{ p.highest_education|default:"-"|escapejs }}',
+                                batch: '{{ p.program_run.batch_run_code|default:"Unassigned"|escapejs }}',
+                                completed: {{ p.completed|yesno:"true,false" }},
+                                certified_trainer: {{ p.is_certified_trainer|yesno:"true,false" }},
+                                trainer_track: '{{ p.trainer_track|default:"-"|escapejs }}',
+                                cert_batch: '{{ p.certification_batch|default:"-"|escapejs }}',
+                                pretest: '{{ p.pretest_score|default:"-" }}',
+                                posttest: '{{ p.posttest_score|default:"-" }}',
+                                delta: '{{ p.score_delta|default:"-" }}',
+                                certificate_issued: {{ p.certificate_issued|yesno:"true,false" }}
+                            })">
+                            <td class="py-3.5 px-5">
+                                <div class="font-bold text-slate-900 group-hover:text-upgreen transition-colors flex items-center gap-1.5">
+                                    {{ p.full_name }}
+                                    {% if p.is_certified_trainer %}
+                                    <span class="bg-purple-100 text-purple-800 text-[10px] font-extrabold px-1.5 py-0.2 rounded-md" title="Certified Trainer ({{ p.trainer_track }})">
+                                        TOT
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                <div class="text-[11px] text-slate-400 font-normal">{{ p.email|default:"No email" }}</div>
+                            </td>
+                            <td class="py-3.5 px-4">
+                                <span class="bg-slate-100 text-slate-800 px-2.5 py-0.5 rounded-md text-[11px] font-bold border border-slate-200">
+                                    {{ p.cu.code }}
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-slate-600 max-w-xs truncate">{{ p.office_unit|default:"-" }}</td>
+                            <td class="py-3.5 px-4">
+                                <div class="text-slate-800 font-semibold">{{ p.position|default:"Staff" }}</div>
+                                <div class="text-[10px] text-slate-400">{{ p.position_type }}</div>
+                            </td>
+                            <td class="py-3.5 px-4">
+                                <span class="text-slate-700 font-semibold text-[11px]">
+                                    {{ p.program_run.batch_run_code|default:"Unassigned" }}
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                {% if p.pretest_score and p.posttest_score %}
+                                <div class="text-[11px] font-bold text-slate-700">
+                                    <span class="text-slate-400 font-normal">{{ p.pretest_score }}%</span> → <span class="text-emerald-700">{{ p.posttest_score }}%</span>
+                                    <span class="text-[10px] text-emerald-600 font-semibold">(+{{ p.score_delta }}%)</span>
+                                </div>
+                                {% else %}
+                                <span class="text-slate-400 text-[11px]">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                {% if p.completed %}
+                                <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold px-2.5 py-0.5 rounded-full text-[10px]">
+                                    Completed
+                                </span>
+                                {% else %}
+                                <span class="bg-amber-50 text-amber-700 border border-amber-200 font-bold px-2.5 py-0.5 rounded-full text-[10px]">
+                                    In Progress
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3.5 px-5 text-right whitespace-nowrap" @click.stop>
+                                <a href="{% url 'monitoring_participant_edit' p.id %}"
+                                   class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-2.5 py-1 rounded-lg transition text-[11px] mr-1">
+                                    Edit
+                                </a>
+                                <a href="{% url 'monitoring_participant_delete' p.id %}"
+                                   class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold px-2.5 py-1 rounded-lg transition text-[11px]">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-12 text-slate-400">
+                                No personnel records matching criteria.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= MODAL PROFILE INSPECTOR ================= -->
+    <div x-show="detailModalOpen"
+         style="display: none;"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0">
+
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs transition-opacity" @click="closeModal()"></div>
+
+        <!-- Card Container -->
+        <div class="relative bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 z-10 my-8 flex flex-col"
+             @click.outside="closeModal()">
+
+            <!-- Modal Header -->
+            <div class="p-6 bg-slate-50 border-b border-slate-200 flex items-start justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-upgreen" x-text="selectedParticipant ? (selectedParticipant.cu + ' • ' + selectedParticipant.cu_name) : ''"></span>
+                    <h2 class="text-xl font-black text-slate-900 mt-0.5" x-text="selectedParticipant ? selectedParticipant.name : ''"></h2>
+                    <p class="text-xs text-slate-500 mt-0.5" x-text="selectedParticipant ? selectedParticipant.email : ''"></p>
+                </div>
+                <button type="button" @click="closeModal()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Profile Details Body -->
+            <div class="p-6 sm:p-8 space-y-5 text-xs">
+                <!-- Status Badges -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <template x-if="selectedParticipant && selectedParticipant.completed">
+                        <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold px-3 py-1 rounded-full text-xs">
+                            <i class="fa-solid fa-check mr-1"></i> Curriculum Completer
+                        </span>
+                    </template>
+                    <template x-if="selectedParticipant && selectedParticipant.certified_trainer">
+                        <span class="bg-purple-100 text-purple-800 border border-purple-200 font-bold px-3 py-1 rounded-full text-xs">
+                            <i class="fa-solid fa-award mr-1"></i> LINANG 2.0 Certified Trainer (<span x-text="selectedParticipant.trainer_track"></span>)
+                        </span>
+                    </template>
+                    <template x-if="selectedParticipant && selectedParticipant.certificate_issued">
+                        <span class="bg-blue-50 text-blue-800 border border-blue-200 font-bold px-3 py-1 rounded-full text-xs">
+                            <i class="fa-solid fa-certificate mr-1"></i> Official Certificate Issued
+                        </span>
+                    </template>
+                </div>
+
+                <!-- Academic / Employment Profile -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Employment & Position Profile</h3>
+                    <div class="grid grid-cols-2 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Office / Unit</span>
+                            <p class="font-bold text-slate-800 text-xs mt-0.5" x-text="selectedParticipant ? selectedParticipant.office : ''"></p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Position</span>
+                            <p class="font-bold text-slate-800 text-xs mt-0.5" x-text="selectedParticipant ? selectedParticipant.position : ''"></p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Position Category</span>
+                            <p class="font-bold text-slate-800 text-xs mt-0.5" x-text="selectedParticipant ? selectedParticipant.pos_type : ''"></p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Employment Status</span>
+                            <p class="font-bold text-slate-800 text-xs mt-0.5" x-text="selectedParticipant ? selectedParticipant.emp_status : ''"></p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Salary Grade</span>
+                            <p class="font-bold text-slate-800 text-xs mt-0.5" x-text="selectedParticipant ? selectedParticipant.salary_grade : ''"></p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Length of Service</span>
+                            <p class="font-bold text-slate-800 text-xs mt-0.5" x-text="selectedParticipant ? selectedParticipant.service_years : ''"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pre-test & Post-test Knowledge Gain -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Assessment & Competency Scores</h3>
+                    <div class="grid grid-cols-3 gap-2 p-3 bg-slate-50 rounded-2xl border border-slate-200 text-center">
+                        <div class="p-2">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Pre-test</span>
+                            <p class="text-lg font-black text-slate-700" x-text="selectedParticipant && selectedParticipant.pretest !== '-' ? (selectedParticipant.pretest + '%') : 'N/A'"></p>
+                        </div>
+                        <div class="p-2 border-x border-slate-200">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Post-test</span>
+                            <p class="text-lg font-black text-emerald-700" x-text="selectedParticipant && selectedParticipant.posttest !== '-' ? (selectedParticipant.posttest + '%') : 'N/A'"></p>
+                        </div>
+                        <div class="p-2">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Knowledge Gain</span>
+                            <p class="text-lg font-black text-upgreen" x-text="selectedParticipant && selectedParticipant.delta !== '-' ? ('+' + selectedParticipant.delta + '%') : 'N/A'"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                <a :href="selectedParticipant ? ('/participants/' + selectedParticipant.id + '/delete/') : '#'"
+                   class="text-rose-600 hover:text-rose-800 font-bold text-xs px-3 py-2 rounded-xl hover:bg-rose-50 transition">
+                    <i class="fa-solid fa-trash-can mr-1"></i> Delete Record
+                </a>
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-white transition">
+                        Close
+                    </button>
+                    <a :href="selectedParticipant ? ('/participants/' + selectedParticipant.id + '/edit/') : '#'"
+                       class="px-5 py-2 rounded-xl bg-upgreen hover:bg-[#013218] text-white font-bold text-xs transition shadow-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-pen-to-square"></i> Edit Participant
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

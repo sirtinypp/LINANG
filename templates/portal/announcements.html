@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}News & Announcements - UP LINANG{% endblock %}
+
+{% block content %}
+<div class="bg-slate-100/60 min-h-screen py-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-8">
+
+        <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-upmaroon">Latest Updates</span>
+            <h1 class="text-3xl font-bold font-serif-up text-slate-900 mt-1">News & Announcements</h1>
+        </div>
+
+        <div class="space-y-4">
+            {% for item in announcements %}
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 hover:border-slate-300 transition shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="max-w-2xl">
+                    <div class="flex items-center space-x-2 text-xs mb-2">
+                        <span class="bg-upmaroon/10 text-upmaroon font-bold px-2 py-0.5 rounded-md">{{ item.category }}</span>
+                        <span class="text-slate-400">•</span>
+                        <span class="text-slate-500">{{ item.published_date|date:"F d, Y" }}</span>
+                    </div>
+                    <h2 class="text-lg font-bold text-slate-900 hover:text-upmaroon transition mb-2">
+                        <a href="{% url 'portal_announcement_detail' item.slug %}">{{ item.title }}</a>
+                    </h2>
+                    <p class="text-sm text-slate-600 leading-relaxed">{{ item.summary }}</p>
+                </div>
+                <div>
+                    <a href="{% url 'portal_announcement_detail' item.slug %}" class="inline-block bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs px-4 py-2 rounded-xl transition">
+                        Read Details <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="p-8 text-center bg-white rounded-2xl border border-dashed border-slate-300 text-slate-500 text-sm">
+                No announcements published yet.
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

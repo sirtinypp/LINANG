@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}About UP LINANG - Office of the Vice President for Administration{% endblock %}
+
+{% block content %}
+<div class="bg-slate-100/60 min-h-screen py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
+
+        <div class="bg-white rounded-2xl p-8 border border-slate-200 shadow-xs space-y-6">
+            <div class="border-b border-slate-100 pb-5">
+                <span class="text-xs font-bold uppercase tracking-widest text-upmaroon">Program Background</span>
+                <h1 class="text-3xl font-bold font-serif-up text-slate-900 mt-1">Tungkol sa UP LINANG</h1>
+                <p class="text-slate-500 text-xs mt-1">{{ setting.lead_office }}</p>
+            </div>
+
+            <div class="prose max-w-none text-slate-700 text-sm leading-relaxed space-y-4">
+                <p class="text-base font-medium text-slate-900">
+                    {{ setting.about_text }}
+                </p>
+
+                <p>
+                    Ang <strong>LINANG</strong> (Mga Serye ng Pagsasanay para sa Pagpapaunlad ng Paglilingkod sa Pamantasan at Bayan) ay isinilang bilang tugon sa tawag ng pagbabago, modernisasyon, at pagpapatibay ng kakayahan ng mga kawani ng Unibersidad ng Pilipinas.
+                </p>
+
+                <h3 class="text-lg font-bold text-slate-900 pt-4">Mga Layunin ng Programa</h3>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li><strong>Dangal at Husay sa Serbisyo-Publiko:</strong> Pagpapalalim ng kamalayan sa mga prinsipyo ng etika, pananagutan, at kahusayan sa pang-araw-araw na gawain sa pamantasan.</li>
+                    <li><strong>Modernisasyon at Operational Efficiency:</strong> Pagbibigay ng mga praktikal na kasanayan sa pamamahala ng mga proseso, komunikasyon, at serbisyo sa mga estudyante, kaguruan, at komunidad.</li>
+                    <li><strong>Decentralized Cascading:</strong> Pagpapalakas ng bawat Constituent University (CU) upang makapagsagawa ng sariling pagsasanay gamit ang mga sinanay na Certified Trainers (LINANG 2.0).</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

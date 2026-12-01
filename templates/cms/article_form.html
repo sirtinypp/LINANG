@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if article %}Edit Article - {{ article.title }}{% else %}New Editorial Story{% endif %} - UP LINANG CMS{% endblock %}
+
+{% block content %}
+<div class="bg-slate-100/60 min-h-screen py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="mb-6">
+            <a href="{% url 'cms_articles_list' %}" class="text-xs font-bold text-upmaroon hover:underline flex items-center mb-1">
+                <i class="fa-solid fa-arrow-left mr-1.5"></i> Back to Articles
+            </a>
+            <h1 class="text-2xl font-bold font-serif-up text-slate-900">
+                {% if article %}Edit Editorial Article{% else %}Create New Editorial Article{% endif %}
+            </h1>
+        </div>
+
+        <form method="post" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Headline / Title</label>
+                    <input type="text" name="title" value="{{ article.title|default:'' }}" required placeholder="e.g. UP LINANG: Shaping Competence and Promoting Honor and Excellence"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-upmaroon outline-none font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Display Order</label>
+                    <input type="number" name="order" value="{{ article.order|default:1 }}" required
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-upmaroon outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Subtitle / Deck</label>
+                <textarea name="subtitle" rows="2" placeholder="Sub-heading directly below headline..."
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-upmaroon outline-none">{{ article.subtitle|default:'' }}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Kicker / Top Label</label>
+                    <input type="text" name="kicker" value="{{ article.kicker|default:'FEATURE REPORT • 2024 PROGRAM RUNS' }}"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-upmaroon outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Section Category</label>
+                    <select name="section_category" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-upmaroon outline-none">
+                        <option value="FEATURE" {% if article.section_category == 'FEATURE' %}selected{% endif %}>Lead Feature Story</option>
+                        <option value="EXPANSION" {% if article.section_category == 'EXPANSION' %}selected{% endif %}>Program Expansion & Cascading</option>
+                        <option value="TRAINERS" {% if article.section_category == 'TRAINERS' %}selected{% endif %}>Trainers & Capacity Building</option>
+                        <option value="ESSAY" {% if article.section_category == 'ESSAY' %}selected{% endif %}>Commentary & Reflection</option>
+                        <option value="MILESTONE" {% if article.section_category == 'MILESTONE' %}selected{% endif %}>Milestone & Event Report</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Image & Caption Group -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Photography & Caption</h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Image URL / Static Path</label>
+                        <input type="text" name="image_url" value="{{ article.image_url|default:'' }}" placeholder="/static/img/pdf/page_2__X67.png"
+                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Figure Label</label>
+                        <input type="text" name="figure_label" value="{{ article.figure_label|default:'Figure 1' }}" placeholder="Figure 1"
+                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Full Image Caption</label>
+                    <textarea name="image_caption" rows="2" placeholder="Descriptive caption citing people, location, and photographer..."
+                        class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs">{{ article.image_caption|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <!-- Lead & Body Content with Rich Text Editor -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Opening Lead Paragraph (Drop-cap Styled)</label>
+                <textarea name="lead_paragraph" rows="3" placeholder="First paragraph opening the editorial piece..."
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-upgreen outline-none">{{ article.lead_paragraph|default:'' }}</textarea>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Main Article Content (Rich Text Editor)</label>
+                    <span class="text-[11px] text-slate-500 font-medium">WYSIWYG format: bold, lists, headings, links</span>
+                </div>
+                
+                <!-- Hidden textarea to submit to Django backend -->
+                <textarea id="body_content_input" name="body_content" class="hidden">{{ article.body_content|default:'' }}</textarea>
+                
+                <!-- Quill Rich Text Editor Container -->
+                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
+                    <div id="quill-toolbar" class="bg-slate-50 border-b border-slate-200 text-xs">
+                        <span class="ql-formats">
+                            <select class="ql-header">
+                                <option value="1">Heading 1</option>
+                                <option value="2">Heading 2</option>
+                                <option value="3">Heading 3</option>
+                                <option selected>Normal</option>
+                            </select>
+                        </span>
+                        <span class="ql-formats">
+                            <button class="ql-bold"></button>
+                            <button class="ql-italic"></button>
+                            <button class="ql-underline"></button>
+                        </span>
+                        <span class="ql-formats">
+                            <button class="ql-list" value="ordered"></button>
+                            <button class="ql-list" value="bullet"></button>
+                        </span>
+                        <span class="ql-formats">
+                            <button class="ql-blockquote"></button>
+                            <button class="ql-link"></button>
+                            <button class="ql-clean"></button>
+                        </span>
+                    </div>
+                    <div id="quill-editor" class="min-h-[260px] text-sm text-slate-800 p-4">
+                        {{ article.body_content|safe|default:'' }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Column Content -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Sidebar Title (Optional)</label>
+                    <input type="text" name="sidebar_title" value="{{ article.sidebar_title|default:'Key Milestones' }}"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Sidebar Content (Dates/Rollouts)</label>
+                    <textarea name="sidebar_content" rows="3" placeholder="Bullets or quick facts..."
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">{{ article.sidebar_content|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <div class="pt-2 text-xs">
+                <label class="flex items-center">
+                    <input type="checkbox" name="is_published" {% if article.is_published or not article %}checked{% endif %} class="rounded border-slate-300 text-upgreen focus:ring-upgreen">
+                    <span class="ml-2 font-bold text-slate-800">Publish immediately to live landing page</span>
+                </label>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex justify-end space-x-3">
+                <a href="{% url 'cms_articles_list' %}" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">Cancel</a>
+                <button type="submit" class="bg-upgreen hover:bg-upgreen-dark text-white text-xs font-bold px-6 py-2.5 rounded-xl shadow-xs transition">
+                    Save Article Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<!-- Quill CSS -->
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+<style>
+    .ql-toolbar.ql-snow {
+        border: none !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+    .ql-container.ql-snow {
+        border: none !important;
+        font-family: inherit;
+    }
+    .ql-editor {
+        min-height: 240px;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Quill JS -->
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const quill = new Quill('#quill-editor', {
+            theme: 'snow',
+            modules: {
+                toolbar: '#quill-toolbar'
+            },
+            placeholder: 'Write article content with rich text formatting...'
+        });
+
+        // Sync Quill HTML content into hidden textarea on submit
+        const form = document.querySelector('form');
+        const hiddenInput = document.getElementById('body_content_input');
+
+        form.addEventListener('submit', function() {
+            hiddenInput.value = quill.root.innerHTML;
+        });
+    });
+</script>
+{% endblock %}

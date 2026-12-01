@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}UP LINANG Portal - University of the Philippines{% endblock %}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        upmaroon: {
+                            DEFAULT: '#7B1113',
+                            dark: '#580809',
+                            light: '#8E1719',
+                        },
+                        upgreen: {
+                            DEFAULT: '#014421',
+                            dark: '#013218',
+                            light: '#0A5C30',
+                        },
+                        upgold: {
+                            DEFAULT: '#F1B82D',
+                            dark: '#D9A74A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .font-editorial {
+            font-family: 'Newsreader', Georgia, serif;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-[#FAF8F5] text-[#1A1A1A] flex flex-col min-h-screen relative selection:bg-upgreen selection:text-white">
+
+    <!-- Top Header Bar: Running Philippine Standard Time & Admin Login -->
+    <header class="bg-[#013218] text-white text-[11px] py-1.5 px-4 sm:px-8 border-b border-emerald-900/50 z-30 sticky top-0 shadow-xs">
+        <div class="max-w-7xl mx-auto flex justify-between items-center" 
+             x-data="{
+                 timeString: '',
+                 updateClock() {
+                     const now = new Date();
+                     const options = { 
+                         timeZone: 'Asia/Manila',
+                         weekday: 'short', 
+                         year: 'numeric', 
+                         month: 'short', 
+                         day: 'numeric', 
+                         hour: '2-digit', 
+                         minute: '2-digit', 
+                         second: '2-digit',
+                         hour12: true 
+                     };
+                     this.timeString = new Intl.DateTimeFormat('en-PH', options).format(now) + ' PST';
+                 }
+             }" 
+             x-init="updateClock(); setInterval(() => updateClock(), 1000)">
+            
+            <!-- Left: Live Philippine Standard Time -->
+            <div class="flex items-center space-x-2 text-emerald-100 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-white/60 hidden sm:inline">Philippine Standard Time:</span>
+                <span x-text="timeString" class="font-mono text-upgold font-semibold tracking-wide"></span>
+            </div>
+
+            <!-- Right: Admin Login / Profile -->
+            <div class="flex items-center space-x-3">
+                {% if user.is_authenticated %}
+                    <span class="text-white/90 font-medium flex items-center">
+                        <i class="fa-solid fa-user-circle mr-1 text-upgold"></i>
+                        {{ user.username }}
+                        {% if user.profile.cu %}
+                            <span class="bg-upgreen px-1.5 py-0.5 rounded text-[10px] uppercase font-bold ml-1.5">{{ user.profile.cu.code }}</span>
+                        {% elif user.is_superuser %}
+                            <span class="bg-amber-600 px-1.5 py-0.5 rounded text-[10px] uppercase font-bold ml-1.5">SUPERUSER</span>
+                        {% endif %}
+                    </span>
+                    <span class="text-white/30">•</span>
+                    <form method="post" action="{% url 'logout' %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="hover:text-red-300 transition text-[11px] font-semibold underline">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="text-white/90 hover:text-upgold transition font-medium flex items-center gap-1.5 px-2 py-0.5 rounded hover:bg-white/5">
+                        <i class="fa-solid fa-lock text-[10px] text-upgold"></i>
+                        <span>Admin Login</span>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Messages -->
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 mt-4 z-30">
+        {% for message in messages %}
+            <div class="p-3.5 rounded-xl text-sm font-semibold mb-2 flex items-center justify-between {% if message.tags == 'error' %}bg-red-50 text-red-800 border border-red-200{% else %}bg-emerald-50 text-emerald-800 border border-emerald-200{% endif %}">
+                <div class="flex items-center">
+                    <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation mr-2 text-red-500{% else %}fa-circle-check mr-2 text-emerald-500{% endif %}"></i>
+                    {{ message }}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Content Block -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

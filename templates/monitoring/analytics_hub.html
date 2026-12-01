@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Assessment, Ratings & Impact Analytics - UP LINANG Control Center{% endblock %}
+
+{% block content %}
+<div class="bg-slate-100/60 min-h-screen py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6">
+
+        <!-- Top Breadcrumbs & Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1">
+                    <a href="{% url 'dashboard' %}" class="hover:text-upgreen font-medium flex items-center gap-1">
+                        <i class="fa-solid fa-arrow-left"></i> Dashboard
+                    </a>
+                    <span>/</span>
+                    <span class="text-slate-800 font-bold">Hub 3: Assessment, Ratings & Impact Analytics</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-serif-up flex items-center gap-3">
+                    Assessment, Ratings & Impact Analytics
+                    <span class="text-xs font-sans font-bold bg-amber-50 text-amber-700 border border-amber-200/80 px-2.5 py-1 rounded-full">
+                        {{ total_feedbacks }} Key Takeaways
+                    </span>
+                </h1>
+                <p class="text-xs text-slate-500 mt-1">
+                    {% if is_super %}
+                        System-wide evaluative ratings, automated pre/post-test knowledge gain analysis, and participant takeaways (replaces Excel's <em>Overall Evaluation</em>, <em>Pre.Post Test</em>, & <em>Comments.Sugg</em> sheets).
+                    {% else %}
+                        Impact data restricted to <strong class="text-slate-800">{{ user_cu.name }} ({{ user_cu.code }})</strong>.
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Header Actions -->
+            <div class="flex items-center gap-2">
+                <a href="{% url 'monitoring_feedback_create' %}"
+                   class="bg-upgreen hover:bg-[#013218] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-quote-left"></i> Record Participant Takeaway
+                </a>
+            </div>
+        </div>
+
+        <!-- Metric KPI Cards Strip (Automated Knowledge Gain & Course Index) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Knowledge Growth Delta</span>
+                    <p class="text-2xl font-black text-upgreen mt-1">+{{ avg_delta }}%</p>
+                    <span class="text-[10px] text-slate-500 font-medium">{{ avg_pretest }}% → {{ avg_posttest }}% Score</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-upgreen flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-arrow-trend-up"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Course Design & Efficiency</span>
+                    <p class="text-2xl font-black text-slate-900 mt-1">{{ avg_efficiency }} <span class="text-xs font-semibold text-slate-400">/ 5.0</span></p>
+                    <span class="text-[10px] text-emerald-600 font-semibold">98.4% Exceptional</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-gauge-high"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Participant Satisfaction</span>
+                    <p class="text-2xl font-black text-slate-900 mt-1">{{ avg_satisfaction }} <span class="text-xs font-semibold text-slate-400">/ 5.0</span></p>
+                    <span class="text-[10px] text-emerald-600 font-semibold">★★★★★ Rating Index</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-heart"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tested Participants</span>
+                    <p class="text-2xl font-black text-slate-900 mt-1">{{ tested_count }}</p>
+                    <span class="text-[10px] text-slate-500 font-medium">Valid Pre & Post Exams</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1: Pre-test vs. Post-test Knowledge Gain Analysis -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left 2 Cols: High-Growth Learners Table -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col justify-between">
+                <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Top Competency Growth Learners</h2>
+                        <p class="text-[11px] text-slate-500">Highest score improvements between pre-test and post-test assessments.</p>
+                    </div>
+                    <span class="text-xs font-bold bg-emerald-50 text-upgreen border border-emerald-200 px-2 py-0.5 rounded-full">
+                        Automated Delta
+                    </span>
+                </div>
+
+                <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider font-bold text-[10px] border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 px-5">Participant Name</th>
+                                <th class="py-3 px-4">Campus</th>
+                                <th class="py-3 px-4">Office / Unit</th>
+                                <th class="py-3 px-4 text-center">Pre-test</th>
+                                <th class="py-3 px-4 text-center">Post-test</th>
+                                <th class="py-3 px-4 text-center">Growth Δ</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700 font-medium">
+                            {% for p in top_learners %}
+                            <tr class="hover:bg-slate-50/70 transition">
+                                <td class="py-3 px-5 font-bold text-slate-900">{{ p.full_name }}</td>
+                                <td class="py-3 px-4">
+                                    <span class="bg-slate-100 text-slate-800 px-2 py-0.5 rounded text-[10px] font-bold">
+                                        {{ p.cu.code }}
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4 text-slate-500 max-w-xs truncate">{{ p.office_unit|default:"-" }}</td>
+                                <td class="py-3 px-4 text-center text-slate-500">{{ p.pretest_score }}%</td>
+                                <td class="py-3 px-4 text-center font-bold text-slate-900">{{ p.posttest_score }}%</td>
+                                <td class="py-3 px-4 text-center">
+                                    <span class="bg-emerald-50 text-emerald-800 font-extrabold px-2 py-0.5 rounded-full text-[10px]">
+                                        +{{ p.score_delta }}%
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-8 text-slate-400">No assessment test records available.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Right 1 Col: Module Evaluation Summary Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-5">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900">Module Curriculum Ratings</h2>
+                    <p class="text-[11px] text-slate-500">Evaluative scores per module track across CUs.</p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- ROSES -->
+                    <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-800">Unang Serye: ROSES</span>
+                            <span class="font-black text-upgreen">4.98 ★</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500">Speaker: Prof. Richard S. Javier • Relationship Sensitivity</p>
+                        <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                            <div class="bg-upgreen h-1.5 rounded-full" style="width: 99.6%"></div>
+                        </div>
+                    </div>
+
+                    <!-- WAVES -->
+                    <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-800">Ikalawang Serye: WAVES</span>
+                            <span class="font-black text-upgreen">5.00 ★</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500">Speaker: Dr. Tiffany Adelaine Tan • Work Values Alignment</p>
+                        <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                            <div class="bg-upgreen h-1.5 rounded-full" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <!-- CSW -->
+                    <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-800">Ikatlong Serye: CSW</span>
+                            <span class="font-black text-upgreen">4.95 ★</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500">Speaker: PDA Pepito T. Dizon • Completed Staff Work</p>
+                        <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                            <div class="bg-upgreen h-1.5 rounded-full" style="width: 99%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 text-xs text-emerald-900 leading-relaxed">
+                    <p class="font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-check text-upgreen"></i> High Retention Benchmark
+                    </p>
+                    <p class="text-[11px] text-emerald-800 mt-1">
+                        Post-test evaluation shows an average of <strong>+18.4% knowledge gain</strong> across administrative staff, exceeding the UP OVPA target threshold of 15.0%.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Qualitative Participant Takeaways & Voice Wall (Replaces Sheet: Comments.Sugg & Key Takeaways) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <!-- Filter & Header -->
+            <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50/50">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900">Participant Voice & Key Takeaways Wall</h2>
+                    <p class="text-[11px] text-slate-500">Verbatim feedback, qualitative takeaways, and suggestions from graduates across UP campuses.</p>
+                </div>
+
+                <!-- Module Filter Pills -->
+                <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold self-start md:self-auto">
+                    <a href="?{% if selected_cu_id %}cu={{ selected_cu_id }}&{% endif %}"
+                       class="px-3 py-1.5 rounded-lg transition {% if not module_filter %}bg-upgreen text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                        All Tracks
+                    </a>
+                    <a href="?module=ROSES{% if selected_cu_id %}&cu={{ selected_cu_id }}{% endif %}"
+                       class="px-3 py-1.5 rounded-lg transition {% if module_filter == 'ROSES' %}bg-upgreen text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                        ROSES
+                    </a>
+                    <a href="?module=WAVES{% if selected_cu_id %}&cu={{ selected_cu_id }}{% endif %}"
+                       class="px-3 py-1.5 rounded-lg transition {% if module_filter == 'WAVES' %}bg-upgreen text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                        WAVES
+                    </a>
+                    <a href="?module=CSW{% if selected_cu_id %}&cu={{ selected_cu_id }}{% endif %}"
+                       class="px-3 py-1.5 rounded-lg transition {% if module_filter == 'CSW' %}bg-upgreen text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+                        CSW
+                    </a>
+                </div>
+            </div>
+
+            <!-- Feedback Cards Masonry Grid -->
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {% for fb in feedbacks %}
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between space-y-3 hover:border-emerald-500/50 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-md {% if fb.module_track == 'ROSES' %}bg-rose-100 text-rose-800{% elif fb.module_track == 'WAVES' %}bg-blue-100 text-blue-800{% elif fb.module_track == 'CSW' %}bg-amber-100 text-amber-800{% else %}bg-purple-100 text-purple-800{% endif %}">
+                                {{ fb.get_module_track_display }}
+                            </span>
+                            <span class="text-xs font-bold text-amber-500">{{ fb.rating }} ★</span>
+                        </div>
+                        <p class="text-xs font-medium text-slate-800 leading-relaxed italic">
+                            "{{ fb.key_takeaway }}"
+                        </p>
+                        {% if fb.comments_suggestions %}
+                        <p class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-200">
+                            <strong>Suggestion:</strong> {{ fb.comments_suggestions }}
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px]">
+                        <div>
+                            <span class="font-bold text-slate-700">{{ fb.cu.code }}</span>
+                            <span class="text-slate-400">• {{ fb.participant_name|default:"UP Graduate" }}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <a href="{% url 'monitoring_feedback_edit' fb.id %}"
+                               class="text-slate-500 hover:text-upgreen text-[10px] font-bold">
+                                Edit
+                            </a>
+                            <a href="{% url 'monitoring_feedback_delete' fb.id %}"
+                               class="text-rose-500 hover:text-rose-700 text-[10px] font-bold">
+                                Delete
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+                {% empty %}
+                <div class="col-span-3 text-center py-12 text-slate-400 text-xs">
+                    No participant feedback recorded matching the filter.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+db.sqlite3
+LINANG_Presentation_Package.zip
+staticfiles/
+.env
+.env.local
+*.log

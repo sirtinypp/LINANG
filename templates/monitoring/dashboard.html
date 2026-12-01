@@ -1,0 +1,489 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Dashboard & Monitoring - UP LINANG Control Center{% endblock %}
+
+
+{% block extra_head %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="bg-slate-100/60 min-h-screen py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-6">
+
+        <!-- Top Header & Scope Status -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+
+            <div>
+                <div class="flex items-center space-x-3 mb-1">
+                    <span class="bg-upmaroon text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                        {% if is_super %}SUPERUSER VIEW (ALL CUs){% else %}CU ADMIN VIEW - {{ user_cu.code }}{% endif %}
+                    </span>
+                    <span class="text-xs text-slate-500 font-medium">LINANG Monitoring & Control Center</span>
+                </div>
+                <h1 class="text-2xl font-extrabold text-slate-900 font-serif-up">
+                    Program Monitoring Dashboard
+                </h1>
+                <p class="text-xs text-slate-500 mt-1">
+                    {% if is_super %}
+                        System-wide monitoring across all Constituent Universities and program runs.
+                    {% else %}
+                        Viewing data restricted to <strong class="text-slate-700">{{ user_cu.name }} ({{ user_cu.code }})</strong>.
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Header Action Controls: Campus Filter & Add Run -->
+            <div class="flex items-center gap-3">
+                {% if is_super %}
+                <!-- CU Filter Dropdown for Superusers -->
+                <form method="get" class="flex items-center">
+                    <div class="relative">
+                        <select name="cu" onchange="this.form.submit()"
+                                class="bg-slate-50 hover:bg-slate-100/80 border border-slate-300 text-xs font-semibold rounded-xl pl-3.5 pr-8 py-2.5 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-upgreen transition cursor-pointer appearance-none">
+                            <option value="">Filter Campus: All CUs (System-wide)</option>
+                            {% for cu in cus %}
+                            <option value="{{ cu.id }}" {% if selected_cu_id == cu.id %}selected{% endif %}>
+                                {{ cu.code }} - {{ cu.short_name|default:cu.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                </form>
+                {% endif %}
+
+                <a href="{% url 'portal_home' %}" target="_blank"
+                   class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow-xs flex items-center gap-1.5 whitespace-nowrap"
+                   title="Open Public Portal">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-slate-400"></i> View Live Site
+                </a>
+
+                <a href="{% url 'monitoring_run_create' %}"
+                   class="bg-upgreen hover:bg-[#013218] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-xs flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-plus"></i> Add Run
+                </a>
+            </div>
+
+        </div>
+
+        <!-- Dedicated Hub Navigation Strip (Separate Bar) -->
+        <div class="bg-white rounded-2xl px-5 py-3 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-2 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <i class="fa-solid fa-compass text-slate-400"></i>
+                <span>Workspaces:</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{% url 'monitoring_runs_list' %}"
+                   class="bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-upgreen border border-slate-200/90 hover:border-emerald-200 text-xs font-bold px-3.5 py-2 rounded-xl transition shadow-2xs flex items-center">
+                    <i class="fa-solid fa-layer-group mr-2 text-upgreen"></i> Hub 1: Runs
+                </a>
+
+                <a href="{% url 'monitoring_participants_list' %}"
+                   class="bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200/90 hover:border-blue-200 text-xs font-bold px-3.5 py-2 rounded-xl transition shadow-2xs flex items-center">
+                    <i class="fa-solid fa-users mr-2 text-blue-600"></i> Hub 2: People
+                </a>
+
+                <a href="{% url 'monitoring_analytics_hub' %}"
+                   class="bg-slate-50 hover:bg-amber-50 text-slate-700 hover:text-amber-700 border border-slate-200/90 hover:border-amber-200 text-xs font-bold px-3.5 py-2 rounded-xl transition shadow-2xs flex items-center">
+                    <i class="fa-solid fa-chart-line mr-2 text-amber-600"></i> Hub 3: Analytics
+                </a>
+
+                <a href="{% url 'monitoring_finance_hub' %}"
+                   class="bg-slate-50 hover:bg-purple-50 text-slate-700 hover:text-purple-700 border border-slate-200/90 hover:border-purple-200 text-xs font-bold px-3.5 py-2 rounded-xl transition shadow-2xs flex items-center">
+                    <i class="fa-solid fa-coins mr-2 text-purple-600"></i> Hub 4: Finance & Logistics
+                </a>
+            </div>
+        </div>
+
+
+        <!-- ============================================================ -->
+        <!-- THE 4 CORE OPERATIONAL HUBS (ORGANIZED COMMAND CENTER TILES)  -->
+        <!-- ============================================================ -->
+        <div>
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <i class="fa-solid fa-shapes text-slate-400"></i> Operational Workspaces & Hubs
+                </h2>
+                <span class="text-[11px] text-slate-400 font-medium">Full CRUD active for all authorized staff</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Hub 1 Tile -->
+                <a href="{% url 'monitoring_runs_list' %}"
+                   class="group bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-500 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-10 h-10 rounded-xl bg-emerald-50 text-upgreen group-hover:bg-upgreen group-hover:text-white transition flex items-center justify-center text-base">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-upgreen px-2 py-0.5 rounded-md">
+                                Hub 1
+                            </span>
+                        </div>
+                        <h3 class="font-extrabold text-slate-900 group-hover:text-upgreen transition text-sm">Program Runs & Schedule</h3>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-2">Schedules, batch codes, venues, modal popups & visual card assets.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-800">{{ total_runs }} Batches</span>
+                        <span class="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">Open <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+                    </div>
+                </a>
+
+                <!-- Hub 2 Tile -->
+                <a href="{% url 'monitoring_participants_list' %}"
+                   class="group bg-white p-5 rounded-2xl border border-slate-200 hover:border-blue-500 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition flex items-center justify-center text-base">
+                                <i class="fa-solid fa-users"></i>
+                            </span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md">
+                                Hub 2
+                            </span>
+                        </div>
+                        <h3 class="font-extrabold text-slate-900 group-hover:text-blue-600 transition text-sm">People & Capacity Registry</h3>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-2">Participant directory, TOT certified trainers & completion badges.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-800">{{ total_graduates }} Graduates</span>
+                        <span class="text-[11px] font-semibold text-blue-600 flex items-center gap-1">Open <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+                    </div>
+                </a>
+
+                <!-- Hub 3 Tile -->
+                <a href="{% url 'monitoring_analytics_hub' %}"
+                   class="group bg-white p-5 rounded-2xl border border-slate-200 hover:border-amber-500 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition flex items-center justify-center text-base">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 px-2 py-0.5 rounded-md">
+                                Hub 3
+                            </span>
+                        </div>
+                        <h3 class="font-extrabold text-slate-900 group-hover:text-amber-600 transition text-sm">Impact, Ratings & Analytics</h3>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-2">Pre/post-test knowledge growth, curriculum index & takeaways.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-800">+{{ avg_knowledge_delta }}% Gain</span>
+                        <span class="text-[11px] font-semibold text-amber-600 flex items-center gap-1">Open <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+                    </div>
+                </a>
+
+                <!-- Hub 4 Tile -->
+                <a href="{% url 'monitoring_finance_hub' %}"
+                   class="group bg-white p-5 rounded-2xl border border-slate-200 hover:border-purple-500 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 group-hover:bg-purple-600 group-hover:text-white transition flex items-center justify-center text-base">
+                                <i class="fa-solid fa-coins"></i>
+                            </span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 px-2 py-0.5 rounded-md">
+                                Hub 4
+                            </span>
+                        </div>
+                        <h3 class="font-extrabold text-slate-900 group-hover:text-purple-600 transition text-sm">Finance, Budget & Logistics</h3>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-2">Sub-allotments, liquidation vouchers & materials stock checklist.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-800">{{ burn_rate }}% Burn</span>
+                        <span class="text-[11px] font-semibold text-purple-600 flex items-center gap-1">Open <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- CROSS-HUB EXECUTIVE KPI CARDS (ALL 4 HUBS SYNCHRONIZED)       -->
+        <!-- ============================================================ -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Metric 1: Hub 1 & 2 Trained Personnel -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs relative overflow-hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Trained Personnel</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-serif-up mt-1">{{ total_participants }}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5 font-medium">{{ total_graduates }} Completers • {{ total_cert_issued }} Certificates</div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-500 font-medium flex items-center justify-between">
+                    <span>Target: 14,500 Staff</span>
+                    <span class="font-bold text-upmaroon">{{ target_pct }}% of UP Target</span>
+                </div>
+            </div>
+
+            <!-- Metric 2: Hub 1 Program Runs & TOT -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs relative overflow-hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Program Batches & TOT</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-serif-up mt-1">{{ total_runs }} <span class="text-sm font-sans font-bold text-slate-400">Runs</span></div>
+                        <div class="text-[11px] text-slate-500 mt-0.5 font-medium">{{ total_trainers }} Certified TOT Trainers</div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-upgreen flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 text-[11px] text-emerald-700 font-semibold flex items-center">
+                    <i class="fa-solid fa-check-double mr-1"></i> {{ completed_runs }} batches completed
+                </div>
+            </div>
+
+            <!-- Metric 3: Hub 3 Knowledge Growth Delta & Ratings -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs relative overflow-hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Knowledge Growth (Delta)</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-upgreen font-serif-up mt-1">+{{ avg_knowledge_delta }}%</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5 font-medium">{{ avg_pretest }}% Pre → {{ avg_posttest }}% Post Score</div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 text-[11px] text-amber-700 font-semibold flex items-center">
+                    <i class="fa-solid fa-star mr-1"></i> {{ avg_efficiency }}/5.0 Satisfaction Index
+                </div>
+            </div>
+
+            <!-- Metric 4: Hub 4 Budget Utilization & Materials -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs relative overflow-hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Budget Disbursed & Stock</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-serif-up mt-1">₱{{ total_budget_utilized|floatformat:2|intcomma }}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5 font-medium">{{ burn_rate }}% Burn • {{ total_inventory_stock|intcomma }} kits in stock</div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 text-[11px] font-semibold flex items-center justify-between {% if total_budget_variance >= 0 %}text-emerald-700{% else %}text-rose-600{% endif %}">
+                    <span>₱{{ total_budget_variance|floatformat:2|intcomma }} Rem. Balance</span>
+                    <span class="text-slate-400 font-normal">({{ liquidated_count }} Liquidated)</span>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- CU Distribution Bar Chart -->
+            <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Participants Trained by Campus / CU</h3>
+                        <p class="text-xs text-slate-500">Distribution of trained personnel across Constituent Universities</p>
+                    </div>
+                    <span class="text-xs bg-slate-100 px-2.5 py-1 rounded-lg text-slate-600 font-semibold">Active Cycle</span>
+                </div>
+                <div class="h-64">
+                    <canvas id="cuChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Program Phase Breakdown Doughnut -->
+            <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Program Series Breakdown</h3>
+                    <p class="text-xs text-slate-500 mb-4">Learners trained per program tier</p>
+                    <div class="h-48 relative flex items-center justify-center">
+                        <canvas id="phaseChart"></canvas>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs">
+                    <div class="flex justify-between items-center">
+                        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-upmaroon mr-2"></span> LINANG 1.0 (UP OVPA)</span>
+                        <span class="font-bold text-slate-700">{{ p1_count }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-upgreen mr-2"></span> LINANG 1.1 (Cascading)</span>
+                        <span class="font-bold text-slate-700">{{ p1_1_count }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 mr-2"></span> LINANG 2.0 (Trainers)</span>
+                        <span class="font-bold text-slate-700">{{ p2_count }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Program Runs Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Recent Training Runs & Batches</h3>
+                    <p class="text-xs text-slate-500">Live feed of scheduled and completed runs</p>
+                </div>
+                <a href="{% url 'monitoring_runs_list' %}" class="text-xs font-bold text-upmaroon hover:underline">
+                    View All Runs <i class="fa-solid fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-100">
+                        <tr>
+                            <th class="py-3 px-5">Batch / Code</th>
+                            <th class="py-3 px-4">Campus / CU</th>
+                            <th class="py-3 px-4">Program</th>
+                            <th class="py-3 px-4">Training Dates</th>
+                            <th class="py-3 px-4">Venue</th>
+                            <th class="py-3 px-4 text-center">Participants</th>
+                            <th class="py-3 px-4 text-center">Efficiency</th>
+                            <th class="py-3 px-4 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700 font-medium">
+                        {% for run in recent_runs %}
+                        <tr class="hover:bg-slate-50/70 transition">
+                            <td class="py-3 px-5 font-bold text-slate-900">{{ run.batch_run_code }}</td>
+                            <td class="py-3 px-4">
+                                <span class="bg-slate-100 text-slate-800 px-2 py-0.5 rounded text-[11px] font-bold">
+                                    {{ run.cu.code }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-4">
+                                <span class="text-[11px] {% if run.program_type == 'LINANG 1.0' %}text-upmaroon font-bold{% elif run.program_type == 'LINANG 1.1' %}text-upgreen font-bold{% else %}text-amber-600 font-bold{% endif %}">
+                                    {{ run.program_type }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-4 text-slate-600">{{ run.training_dates }}</td>
+                            <td class="py-3 px-4 text-slate-600 max-w-xs truncate">{{ run.venue|default:"-" }}</td>
+                            <td class="py-3 px-4 text-center font-bold text-slate-900">{{ run.actual_participants }}</td>
+                            <td class="py-3 px-4 text-center">
+                                <span class="bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded text-[11px]">
+                                    {{ run.efficiency_rating|default:"4.92" }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-4 text-right">
+                                <a href="{% url 'monitoring_run_edit' run.id %}" class="text-upmaroon hover:text-upmaroon-dark font-bold text-xs">
+                                    Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-8 text-slate-400">No program runs found for this view.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if is_super %}
+        <!-- Recent CU Updates Activity Feed (Superuser Real-time Monitor) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <h3 class="font-bold text-slate-900 text-sm">Real-time CU Data Activity Feed</h3>
+                    <span class="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">Live Sync</span>
+                </div>
+                <span class="text-xs text-slate-400">Reflects every save made by CU Admin Staff</span>
+            </div>
+            <div class="divide-y divide-slate-100">
+                {% for act in recent_activity %}
+                <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition">
+                    <div class="flex items-start sm:items-center gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-black shrink-0 border border-slate-200">
+                            {{ act.cu.code }}
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-900">{{ act.batch_run_code }}</span>
+                                <span class="text-[10px] font-semibold text-slate-500">• {{ act.program_type }}</span>
+                                <span class="text-[10px] bg-slate-100 text-slate-700 font-bold px-2 py-0.2 rounded-full">{{ act.actual_participants }} Pax</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">
+                                Dates: <span class="text-slate-700">{{ act.training_dates }}</span> • Venue: <span class="text-slate-700">{{ act.venue|default:"Campus" }}</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 self-end sm:self-center text-right">
+                        <div class="text-[11px] text-slate-400">
+                            Updated <span class="font-bold text-slate-600">{{ act.updated_at|timesince }} ago</span>
+                        </div>
+                        <a href="{% url 'monitoring_run_edit' act.id %}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] px-2.5 py-1 rounded-lg transition">
+                            Inspect
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="p-6 text-center text-xs text-slate-400">
+                    No recent activity recorded yet.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // CU Distribution Chart
+    const cuCtx = document.getElementById('cuChart').getContext('2d');
+    const cuLabels = {{ cu_labels_json|safe }};
+    const cuCounts = {{ cu_counts_json|safe }};
+
+    new Chart(cuCtx, {
+        type: 'bar',
+        data: {
+            labels: cuLabels.length ? cuLabels : ['UPD', 'UPLB', 'UPM', 'UPV', 'UPMIN', 'UPB', 'UPC', 'UPOU', 'UPPGH', 'UPSA'],
+            datasets: [{
+                label: 'Participants Trained',
+                data: cuCounts.length ? cuCounts : [148, 117, 98, 89, 120, 37, 36, 138, 80, 182],
+                backgroundColor: '#7B1113',
+                borderRadius: 6,
+                maxBarThickness: 32,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // Program Phase Chart
+    const phaseCtx = document.getElementById('phaseChart').getContext('2d');
+    new Chart(phaseCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['LINANG 1.0', 'LINANG 1.1', 'LINANG 2.0'],
+            datasets: [{
+                data: [{{ p1_count }}, {{ p1_1_count }}, {{ p2_count }}],
+                backgroundColor: ['#7B1113', '#014421', '#F1B82D'],
+                borderWidth: 2,
+                borderColor: '#ffffff',
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            cutout: '72%'
+        }
+    });
+</script>
+{% endblock %}

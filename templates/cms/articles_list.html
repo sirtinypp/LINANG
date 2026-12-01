@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Editorial Stories - UP LINANG CMS{% endblock %}
+
+{% block content %}
+<div class="bg-slate-100/60 min-h-screen py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+
+        <div class="flex justify-between items-center">
+            <div>
+                <a href="{% url 'cms_dashboard' %}" class="text-xs font-bold text-upmaroon hover:underline flex items-center mb-1">
+                    <i class="fa-solid fa-arrow-left mr-1.5"></i> Back to CMS Dashboard
+                </a>
+                <h1 class="text-2xl font-bold font-serif-up text-slate-900">Manage Editorial Articles & Write-ups</h1>
+            </div>
+            <a href="{% url 'cms_article_create' %}" class="bg-upmaroon hover:bg-upmaroon-dark text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition flex items-center">
+                <i class="fa-solid fa-plus mr-1.5"></i> Create New Article
+            </a>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold border-b border-slate-100">
+                        <tr>
+                            <th class="py-3 px-5">Order</th>
+                            <th class="py-3 px-4">Headline / Title</th>
+                            <th class="py-3 px-4">Category</th>
+                            <th class="py-3 px-4">Figure & Image</th>
+                            <th class="py-3 px-4 text-center">Status</th>
+                            <th class="py-3 px-4 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium">
+                        {% for art in articles %}
+                        <tr class="hover:bg-slate-50/70 transition">
+                            <td class="py-3.5 px-5 font-bold text-slate-900">{{ art.order }}</td>
+                            <td class="py-3.5 px-4 max-w-md">
+                                <div class="font-bold text-slate-900 text-sm truncate">{{ art.title }}</div>
+                                <div class="text-[11px] text-slate-500 italic truncate">{{ art.subtitle }}</div>
+                            </td>
+                            <td class="py-3.5 px-4"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[11px] font-bold">{{ art.get_section_category_display }}</span></td>
+                            <td class="py-3.5 px-4 text-slate-500 font-mono text-[11px]">{{ art.figure_label }}</td>
+                            <td class="py-3.5 px-4 text-center">
+                                {% if art.is_published %}
+                                <span class="bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded text-[10px]">Published</span>
+                                {% else %}
+                                <span class="bg-slate-100 text-slate-500 font-bold px-2 py-0.5 rounded text-[10px]">Draft</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3.5 px-4 text-right">
+                                <a href="{% url 'cms_article_edit' art.id %}" class="text-upmaroon hover:underline font-bold text-xs">Edit</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="py-6 text-center text-slate-400">No articles found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

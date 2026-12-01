@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm Deletion - UP LINANG Control Center{% endblock %}
+
+{% block content %}
+<div class="bg-slate-100/60 min-h-screen py-16">
+    <div class="max-w-md mx-auto px-4">
+        <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-center space-y-6">
+            <div class="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl mx-auto border border-rose-100 shadow-xs">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Delete Confirmation</span>
+                <h1 class="text-xl font-extrabold text-slate-900 mt-1">Delete {{ item_type }}?</h1>
+                <p class="text-xs text-slate-500 mt-2">
+                    Are you sure you want to permanently delete:
+                </p>
+                <div class="mt-3 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs font-bold text-slate-800">
+                    {{ item_title }}
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2">
+                    This action will remove the record and adjust dashboard metrics immediately.
+                </p>
+            </div>
+
+            <form method="POST" class="pt-4 border-t border-slate-100 flex items-center justify-center gap-3">
+                {% csrf_token %}
+                <a href="{% url back_url %}" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+                    Cancel
+                </a>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-trash-can"></i> Yes, Permanently Delete
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Schedule Card: {{ run.batch_run_code }} - LINANG CMS{% endblock %}
+
+{% block content %}
+<div class="bg-slate-100/60 min-h-screen py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
+
+        <div class="flex items-center space-x-2 text-xs text-slate-500">
+            <a href="{% url 'cms_schedule_cards_list' %}" class="hover:text-upgreen font-medium flex items-center gap-1">
+                <i class="fa-solid fa-arrow-left"></i> Back to Schedule Cards
+            </a>
+            <span>/</span>
+            <span class="text-slate-800 font-bold">Edit {{ run.batch_run_code }}</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-upgreen">{{ run.program_type }}</span>
+                    <h1 class="text-xl font-extrabold text-slate-900 mt-0.5">Edit Card & Pop-up Caption</h1>
+                </div>
+                <span class="text-xs bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-full">ID #{{ run.id }}</span>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" class="p-6 sm:p-8 space-y-6">
+                {% csrf_token %}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Batch Code / Title</label>
+                        <input type="text" name="batch_run_code" value="{{ run.batch_run_code }}" required
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-800 focus:outline-hidden focus:border-upgreen focus:ring-1 focus:ring-upgreen">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Program Series</label>
+                        <select name="program_type"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-800 focus:outline-hidden focus:border-upgreen">
+                            <option value="LINANG 1.0" {% if run.program_type == 'LINANG 1.0' %}selected{% endif %}>LINANG 1.0</option>
+                            <option value="LINANG 1.1" {% if run.program_type == 'LINANG 1.1' %}selected{% endif %}>LINANG 1.1</option>
+                            <option value="LINANG 2.0" {% if run.program_type == 'LINANG 2.0' %}selected{% endif %}>LINANG 2.0</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Constituent University (CU)</label>
+                        <select name="cu"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-800 focus:outline-hidden focus:border-upgreen">
+                            {% for cu in cus %}
+                            <option value="{{ cu.id }}" {% if run.cu_id == cu.id %}selected{% endif %}>{{ cu.code }} - {{ cu.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Card Badge Label</label>
+                        <input type="text" name="card_badge" value="{{ run.card_badge }}" placeholder="e.g. Flagship Campus, Pilot Inaugural Run"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-800 focus:outline-hidden focus:border-upgreen">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Training Dates</label>
+                        <input type="text" name="training_dates" value="{{ run.training_dates }}" required
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-800 focus:outline-hidden focus:border-upgreen">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Venue</label>
+                        <input type="text" name="venue" value="{{ run.venue }}" placeholder="Venue location"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-800 focus:outline-hidden focus:border-upgreen">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Actual Participants (Pax)</label>
+                        <input type="number" name="actual_participants" value="{{ run.actual_participants }}"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-800 focus:outline-hidden focus:border-upgreen">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Static Image URL / Path</label>
+                        <input type="text" name="image_url" value="{{ run.image_url }}" placeholder="img/pdf/page_...png"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-800 focus:outline-hidden focus:border-upgreen">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Upload New Banner Photo (Optional)</label>
+                        <input type="file" name="banner_image" accept="image/*"
+                               class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-upgreen hover:file:bg-emerald-100">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Resource Speakers / Facilitators</label>
+                        <input type="text" name="resource_persons" value="{{ run.resource_persons }}" placeholder="Speakers, facilitators..."
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-800 focus:outline-hidden focus:border-upgreen">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Pop-up Modal Narrative Caption (Full Unsummarized Recap)</label>
+                        <textarea name="popup_caption" rows="6" required
+                                  class="w-full p-3.5 rounded-xl border border-slate-300 text-xs leading-relaxed text-slate-800 focus:outline-hidden focus:border-upgreen">{{ run.popup_caption }}</textarea>
+                    </div>
+                </div>
+
+                <div class="pt-5 border-t border-slate-100 flex items-center justify-between">
+                    <a href="{% url 'cms_schedule_cards_list' %}" class="text-xs text-slate-500 hover:text-slate-800 font-semibold">Cancel</a>
+                    <button type="submit" class="bg-upgreen hover:bg-[#013218] text-white text-xs font-bold px-6 py-2.5 rounded-xl shadow-xs transition">
+                        Save Card & Caption
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
